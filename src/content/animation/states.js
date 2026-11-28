@@ -1,6 +1,6 @@
 // Animation state registry: the vocabulary behaviours are allowed to use.
 // Behaviours only ever say character.setState('pounce'); how a state looks is
-// up to the renderer (CSS rig today, Rive state machine inputs later).
+// up to the renderer (rigkit's animated SVG, or the Rive state machine).
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
 

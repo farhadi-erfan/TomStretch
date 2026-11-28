@@ -1,9 +1,8 @@
 // How TomStretch's characters are built with rigkit (github:farhadi-erfan/rigkit):
 //   characters/<name>/draw.py  ->  characters/<name>/<name>.rig.json
 //   npm run rive               ->  rive/<name>/scene.rml (checked by the Rive CLI)
-//                                  and rive/<name>.rigkit.js
+//                                  and src/content/characters/<name>.rigkit.js (animated SVG)
 //   npm run rive -- --publish  ->  also assets/rive/<name>.riv (needs `rive login`)
-//   npm run art                ->  src/content/characters/art.js (the SVG rig art)
 'use strict';
 const biped = require('rigkit/presets/biped');
 

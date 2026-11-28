@@ -34,8 +34,8 @@ Any you leave out are simply ignored, so you can start with `state` alone.
 | --- | --- | --- |
 | `state` | Number | Which animation to play; see the table below. |
 | `dir` | Number | `1` heading right, `-1` heading left. Mirror the side-view states with it. |
-| `lookX` | Number | Gaze, `-100` (left) to `100` (right). |
-| `lookY` | Number | Gaze, `-100` (up) to `100` (down). |
+| `lookX` | Number | Gaze, `0` (left) to `100` (right); `50` is straight ahead. |
+| `lookY` | Number | Gaze, `0` (up) to `100` (down); `50` is straight ahead. |
 | `holding` | Boolean | One paw is up holding a sign; blend it over whatever else the body is doing. |
 
 Wire `state` as conditions on transitions out of *Any State* (`state == 2` → run, and so on). Give the transitions a short blend (around 100–150 ms) — that cross-fading is the main thing Rive gives you over the SVG rig, where poses snap.

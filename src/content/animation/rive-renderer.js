@@ -12,8 +12,8 @@
 // missing are ignored:
 //   state    Number   index of the animation state, see DP.RIVE_STATE_IDS
 //   dir      Number   +1 heading right, -1 heading left
-//   lookX    Number   gaze, -100 (left) .. 100 (right)
-//   lookY    Number   gaze, -100 (up) .. 100 (down)
+//   lookX    Number   gaze, 0 (left) .. 100 (right), 50 straight ahead
+//   lookY    Number   gaze, 0 (up) .. 100 (down), 50 straight ahead
 //   holding  Boolean  a paw is raised to hold a sign
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
@@ -133,7 +133,7 @@
       const v = this.values;
       if (this._state) this.fb.setState(this._state, DP.STATES[this._state]);
       if ('dir' in v) this.fb.setFacing(v.dir);
-      if ('lookX' in v) this.fb.lookAt(v.lookX / 100, v.lookY / 100);
+      if ('lookX' in v) this.fb.lookAt((v.lookX - 50) / 50, (v.lookY - 50) / 50);
       if ('holding' in v) this.fb.setHolding(v.holding);
     }
 
@@ -195,8 +195,8 @@
     }
     lookAt(lx, ly) {
       if (this.fb) this.fb.lookAt(lx, ly);
-      this._set('lookX', lx * 100);
-      this._set('lookY', ly * 100);
+      this._set('lookX', 50 + lx * 50); // lx, ly: -1..1
+      this._set('lookY', 50 + ly * 50);
     }
     // Optional parts of the contract:
     setHolding(on) {

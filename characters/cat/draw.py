@@ -1,19 +1,19 @@
-# The cat, drawn from scratch as clean vector parts, in stage coordinates
-# (the 700 x 1000 stage the parts editor uses, where the model sheet's front
-# view is laid out by reference.json).
+# TomStretch's cat, drawn as clean vector parts in stage
+# coordinates (700 x 1000, the size of its reference turnaround).
 #
-#   python3 design/parts/drawn/draw.py            writes <part>.svg + layout.json
-#   python3 design/parts/drawn/draw.py --preview  also renders preview.png and
-#                                                 overlay.png (over the model sheet)
+#   python3 draw.py              write cat.rig.json
+#   python3 draw.py --preview    also preview-front.png / preview-side.png
+#   python3 draw.py --parts      also parts/ for the editor (rigkit editor)
 #
-# Every part is its own SVG whose viewBox is its box on the stage, so the
-# layout places each at its box corner with scale 1. Limbs are capsules with
-# round ends, so they overlap cleanly at the joints when rotated.
-import json, math, os, sys
+# Limbs are capsules with round ends, so they overlap cleanly at the joints
+# when rotated. The tree of parts comes from rigkit.biped. After a change,
+# `npm run rive` builds the Rive and SVG art (see rigkit.config.js).
+import os, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from vec import capsule, capsule_open, ellipse, fill, line, sample, poly_d, band, to_cubics, bbox  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from tomstretch import climb_edge  # noqa: E402  (also puts rigkit on the path)
+from rigkit import Character, biped  # noqa: E402
+from rigkit.vec import capsule, capsule_open, ellipse, fill, line, sample, poly_d, band, set_style  # noqa: E402
 
 COAT = '#7C7993'
 STRIPE = '#454761'
@@ -24,6 +24,7 @@ WHITE = '#FFFDF8'
 MOUTH = '#5A2430'
 TONGUE = '#F28C8C'
 LINE = 5  # outline width, stage px
+set_style(ink=INK, line=LINE)
 
 
 def striped(d, stripes, color=COAT, extra=(), outline=None):
@@ -154,49 +155,6 @@ MOUTHS = {
                             fill('M354 340 Q372 336 390 340 L388 390 Q372 402 356 390 Z', TONGUE, width=3)]},
 }
 
-ORDER = ['tail', 'ear-l', 'ear-r', 'torso', 'thigh-l', 'thigh-r', 'shin-l', 'shin-r',
-         'upper-arm-l', 'upper-arm-r', 'forearm-l', 'forearm-r', 'head', 'whiskers', 'nose']
-
-
-# ---- output ------------------------------------------------------------------
-def write(name, elements):
-    x0, y0, x1, y1 = bbox(elements)
-    w, h = x1 - x0, y1 - y0
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.1f}" height="{h:.1f}" '
-           f'viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}">' + ''.join(elements) + '</svg>')
-    open(os.path.join(HERE, name + '.svg'), 'w').write(svg)
-    return [name, round(x0, 1), round(y0, 1), 1, 0, '']
-
-
-layout = [write(n, P[n]) for n in ORDER]
-for group, sets in (('eyes', EYES), ('mouth', MOUTHS)):
-    for option, parts in sets.items():
-        for name, els in parts.items():
-            e = write(name, els)
-            e[0] = f'{option}|{name}'
-            e[5] = group
-            layout.append(e)
-json.dump(layout, open(os.path.join(HERE, 'layout.json'), 'w'), indent=0)
-print('wrote', len(layout), 'parts')
-
-if '--preview' in sys.argv:
-    import pymupdf
-    from PIL import Image
-    shown = [e for e in layout if not e[5] or e[0].split('|')[0] in ('open', 'laugh')]
-    full = ('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1000" viewBox="0 0 700 1000">'
-            + ''.join(''.join(P.get(e[0], []) or next(v for s in (EYES, MOUTHS) for o in s.values() for k, v in o.items() if k == e[0].split('|')[-1]))
-                      for e in shown) + '</svg>')
-    open(os.path.join(HERE, 'preview.svg'), 'w').write(full)
-    pix = pymupdf.open(os.path.join(HERE, 'preview.svg'))[0].get_pixmap(alpha=True)
-    art = Image.frombytes('RGBA', (pix.width, pix.height), pix.samples)
-    art.save(os.path.join(HERE, 'preview.png'))
-    ref = Image.open(os.path.join(HERE, 'reference-stage.png')).convert('RGBA')
-    ghost = Image.blend(Image.new('RGBA', ref.size, 'white'), ref, 0.35)
-    ghost.alpha_composite(art.resize(ref.size))
-    side = Image.new('RGBA', (1400, 1000), 'white'); side.paste(ref, (0, 0)); side.alpha_composite(art.resize(ref.size), (700, 0))
-    ghost.convert('RGB').save(os.path.join(HERE, 'overlay.png'))
-    side.convert('RGB').save(os.path.join(HERE, 'side-by-side.png'))
-    print('previews written')
 
 
 # ---- side view (facing right), from the sheet's "Cat Side" ------------------
@@ -272,31 +230,10 @@ S['s-nose'] = [fill('M458 266 Q474 262 486 272 Q484 286 472 290 Q458 282 458 266
 S['s-mouth-smile'] = [line('M408 318 Q440 334 468 308')]
 S['s-mouth-flat'] = [line('M418 322 L462 320')]
 S['s-mouth-open'] = [fill('M414 314 Q444 318 466 308 Q462 340 440 346 Q418 340 414 314 Z', MOUTH, width=4)]
-SIDE_ORDER = ['s-tail', 's-thigh-f', 's-shin-f', 's-arm-f', 's-fore-f', 's-torso', 's-thigh-n', 's-shin-n',
-              's-ear-f', 's-head', 's-ear-n', 's-eye', 's-pupil', 's-brow', 's-whiskers', 's-nose', 's-mouth-smile',
-              's-arm-n', 's-fore-n']
 
-if '--preview' in sys.argv:
-    import pymupdf
-    from PIL import Image
-    body = ''.join(''.join(S[n]) for n in SIDE_ORDER)
-    open(os.path.join(HERE, 'preview-side.svg'), 'w').write(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1000" viewBox="0 0 700 1000">' + body + '</svg>')
-    pix = pymupdf.open(os.path.join(HERE, 'preview-side.svg'))[0].get_pixmap(alpha=True)
-    art = Image.frombytes('RGBA', (pix.width, pix.height), pix.samples).resize((700, 1000))
-    ref = Image.open(os.path.join(HERE, 'reference-side.png')).convert('RGBA')
-    sbs = Image.new('RGBA', (1400, 1000), 'white'); sbs.paste(ref, (0, 0)); sbs.alpha_composite(art, (700, 0))
-    sbs.convert('RGB').save(os.path.join(HERE, 'side-by-side-side.png'))
-
-
-# ---- export for the Rive generator (rive/lib/rigs.js) -------------------------
-# python3 draw.py --rive  writes rive-parts.json: every part's shapes as cubic
-# paths in rig units (the 120 x 140 box the app's poses are written in: feet
-# centre at (60, 136)), plus the joints, so rigs.js only has to nest them.
-RIG_K = 124 / (852 - 34)          # ear tip to sole -> 124 units
-RIG_O = (352, 852, 60, 136)       # stage point -> rig point
-STROKE_K = 2.2                    # outlines read ~1.5 px at the default size
-
+# ---- the rig ----------------------------------------------------------------
+# Rig units: the cat's 120 x 140 box, feet centred at (60, 136). Ear tip to
+# sole (stage y 34 to 852) is 124 units.
 JOINTS = {  # stage coordinates
     'rig': (352, 852), 'tail': (250, 680), 'torso': (350, 690),
     'legL': HIP_L, 'shinL': KNEE_L, 'legR': HIP_R, 'shinR': KNEE_R,
@@ -311,47 +248,26 @@ EXTRA = {
 }
 
 
-def rive_shapes(elements, origin=None):
-    import re
-    out = []
-    O = origin or RIG_O
-    R = lambda pt: [round((pt[0] - O[0]) * RIG_K + O[2], 3), round((pt[1] - O[1]) * RIG_K + O[3], 3)]
-    _unused = lambda pt: [round((pt[0] - RIG_O[0]) * RIG_K + RIG_O[2], 3), round((pt[1] - RIG_O[1]) * RIG_K + RIG_O[3], 3)]
-    for e in elements:
-        for tag in re.findall(r'<path\b[^>]*/>', e):
-            at = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
-            if not at.get('d'): continue
-            subs = []
-            for s in to_cubics(at['d']):
-                segs = [{k: R(v) for k, v in seg.items()} for seg in s['segs']]
-                subs.append({'closed': s['closed'], 'start': R(s['start']), 'segs': segs})
-            fillc = at.get('fill') if at.get('fill', 'none') != 'none' else None
-            stroke = at.get('stroke')
-            out.append({'paths': subs, 'fill': fillc, 'stroke': stroke,
-                        'width': round(float(at.get('stroke-width', 0)) * RIG_K * STROKE_K, 3) if stroke else 0})
-    return out
+far = lambda pt: (pt[0] + FAR_DX, pt[1])
+side_joints = {
+    'sRig': (300, 852), 'sTail': (226, 680), 'sTorso': (300, 690), 'sHead': (330, 395),
+    'sLegN': S_HIP, 'sShinN': S_KNEE, 'sLegF': far(S_HIP), 'sShinF': far(S_KNEE),
+    'sArmN': S_SHOULDER, 'sForeN': S_ELBOW, 'sArmF': far(S_SHOULDER), 'sForeF': far(S_ELBOW),
+    'sEyes': (405, 228), 'sPupil': (426, 244), 'sMouth': (440, 320),
+}
 
+art = dict(P)
+for sets in (EYES, MOUTHS):
+    for option in sets.values():
+        art.update(option)
+art.update(EXTRA)
 
-if '--rive' in sys.argv:
-    R = lambda pt: [round((pt[0] - RIG_O[0]) * RIG_K + RIG_O[2], 3), round((pt[1] - RIG_O[1]) * RIG_K + RIG_O[3], 3)]
-    flat = {}
-    for n in ORDER: flat[n] = P[n]
-    for sets in (EYES, MOUTHS):
-        for o in sets.values(): flat.update(o)
-    flat.update(EXTRA)
-    data = {'joints': {k: R(v) for k, v in JOINTS.items()},
-            'parts': {n: rive_shapes(els) for n, els in flat.items()}}
-    SIDE_O = (300, 852, 58, 136)
-    RS = lambda pt: [round((pt[0] - SIDE_O[0]) * RIG_K + SIDE_O[2], 3), round((pt[1] - SIDE_O[1]) * RIG_K + SIDE_O[3], 3)]
-    far = lambda pt: (pt[0] + FAR_DX, pt[1])
-    side_joints = {
-        'sRig': (300, 852), 'sTail': (226, 680), 'sTorso': (300, 690), 'sHead': (330, 395),
-        'sLegN': S_HIP, 'sShinN': S_KNEE, 'sLegF': far(S_HIP), 'sShinF': far(S_KNEE),
-        'sArmN': S_SHOULDER, 'sForeN': S_ELBOW, 'sArmF': far(S_SHOULDER), 'sForeF': far(S_ELBOW),
-        'sEyes': (405, 228), 'sPupil': (426, 244), 'sMouth': (440, 320),
-    }
-    data['side'] = {'joints': {k: RS(v) for k, v in side_joints.items()},
-                    'parts': {n: rive_shapes(els, SIDE_O) for n, els in S.items()}}
-    out = os.path.join(HERE, '..', '..', '..', 'rive', 'lib', 'cat-drawn.json')
-    json.dump(data, open(out, 'w'), separators=(',', ':'))
-    print('wrote', os.path.normpath(out), os.path.getsize(out), 'bytes')
+BOX, SCALE = (120, 140), 124 / (852 - 34)
+SIDE_FEET, SIDE_AT = (300, 852), (58, 136)
+
+cat = Character('cat', box=BOX, scale=SCALE, feet=(60, 136), stroke_scale=2.2)
+cat.view('front', biped.front(art, JOINTS), feet=(352, 852), reference='../../design/parts/drawn/reference-stage.png')
+cat.view('side', biped.side(S, side_joints, far_arm_clip=climb_edge(BOX, SCALE, SIDE_FEET, SIDE_AT, side_joints['sTorso'])),
+          feet=SIDE_FEET, at=SIDE_AT, reference='../../design/parts/drawn/reference-side.png')
+cat.group('mouth', biped.groups()['mouth'])
+cat.run()

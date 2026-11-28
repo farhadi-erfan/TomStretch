@@ -134,6 +134,7 @@
       if (this._state) this.fb.setState(this._state, DP.STATES[this._state]);
       if ('dir' in v) this.fb.setFacing(v.dir);
       if ('lookX' in v) this.fb.lookAt(v.lookX / 100, v.lookY / 100);
+      if ('holding' in v) this.fb.setHolding(v.holding);
     }
 
     _set(name, value) {
@@ -197,8 +198,9 @@
       this._set('lookX', lx * 100);
       this._set('lookY', ly * 100);
     }
-    // Optional parts of the contract (the SVG rig does these in CSS):
+    // Optional parts of the contract:
     setHolding(on) {
+      if (this.fb) this.fb.setHolding(on);
       this._set('holding', !!on);
     }
     setZoom(zoom) {

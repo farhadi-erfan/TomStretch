@@ -11,7 +11,7 @@
         'all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;';
       this.root = this.host.attachShadow({ mode: 'open' });
 
-      const css = [DP.stageCss, DP.rigCss, ...Object.values(DP.characters).map((c) => c.css)].join('\n');
+      const css = [DP.stageCss, ...Object.values(DP.characters).map((c) => c.css || '')].join('\n');
       // Constructable stylesheets are not blocked by the page's CSP.
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(css);

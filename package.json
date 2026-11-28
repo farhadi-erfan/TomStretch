@@ -8,9 +8,8 @@
     "start": "electron .",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
-    "rive": "rigkit build",
-    "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py",
-    "art": "node rive/build-svg.js"
+    "rive": "rigkit build && node rive/install-svg.js",
+    "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py"
   },
   "devDependencies": {
     "electron": "^33.0.0",

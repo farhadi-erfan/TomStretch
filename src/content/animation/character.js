@@ -10,26 +10,37 @@
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
 
+  // Draws a character with rigkit's animated SVG (def.art, from
+  // characters/<name>.rigkit.js): the same poses as the .riv files, played as
+  // CSS keyframes. Its CSS is adopted by the stage (def.css), because a
+  // <style> element in the page would be subject to the page's CSP; rigkit's
+  // runtime gets a throwaway root to put its own copy in.
   class SvgRigRenderer {
     constructor(def) {
       this.def = def;
     }
     mount(el) {
       this.el = el;
-      el.insertAdjacentHTML('afterbegin', this.def.svg + (this.def.sideSvg || ''));
-      el.querySelector('svg').classList.add('view-front');
+      this.puppet = g.rigkit.puppet(el, this.def.art, { styleRoot: document.createDocumentFragment() });
+      const svg = this.puppet.svg;
+      svg.style.height = '100%'; // the box's size, as the stage gives it (rigkit's default is width-led)
+      el.prepend(svg); // under the sign
     }
     setState(name, meta) {
+      this.puppet.setState(name);
       this.el.dataset.state = name;
-      this.el.dataset.mouth = meta.mouth || 'smile';
-      this.el.dataset.view = meta.view === 'side' && this.def.sideSvg ? 'side' : 'front';
+      this.el.dataset.view = meta.view === 'side' ? 'side' : 'front';
     }
     setFacing(dir) {
-      this.el.style.setProperty('--dir', dir);
+      this.puppet.set('dir', dir);
     }
+    // lx, ly: -1..1; rigkit's gaze inputs run 0..100 with 50 straight ahead.
     lookAt(lx, ly) {
-      this.el.style.setProperty('--lx', lx.toFixed(2));
-      this.el.style.setProperty('--ly', ly.toFixed(2));
+      this.puppet.set('lookX', 50 + lx * 50);
+      this.puppet.set('lookY', 50 + ly * 50);
+    }
+    setHolding(on) {
+      this.puppet.set('holding', !!on);
     }
   }
 
@@ -214,7 +225,7 @@
       // below instead, where it can be read.
       this.signEl.classList.toggle('dp-sign-under', window.innerHeight - this.y - this.h * this.zoom < 70);
       this.signEl.classList.add('dp-show');
-      this.el.dataset.sign = '1'; // the rig raises an arm to hold it
+      this.el.dataset.sign = '1';
       if (this.renderer.setHolding) this.renderer.setHolding(true);
 
       // Slide the board sideways if it would poke off the screen.

@@ -1,6 +1,6 @@
 # Rive character art
 
-`node rive/build.js --publish` generates both files from code and puts them here (see the main README). You can also replace either with one drawn by hand in the Rive editor.
+`npm run rive -- --publish` generates both files from code with rigkit and puts them here (see the main README). You can also replace either with one drawn by hand in the Rive editor.
 
 Drop `cat.riv` and/or `mouse.riv` in this folder and the desktop app draws that character with Rive instead of the built-in SVG rig. No code changes; restart the app. A character without a file keeps the SVG rig, so you can replace one at a time.
 

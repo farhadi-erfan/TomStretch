@@ -3,3 +3,4 @@ dist/
 .claude/*
 !.claude/skills/
 .DS_Store
+__pycache__/

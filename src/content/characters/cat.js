@@ -142,6 +142,6 @@
 .dp-char[data-char="cat"] .s-tail { transform-origin: 48px 106px; }
 `,
   };
-  // The hand-drawn art (characters/art.js, built by rive/build-svg.js), when loaded.
+  // The hand-drawn art (characters/art.js, built by rive/build-svg.js from characters/<name>/draw.py), when loaded.
   if (DP.drawnArt && DP.drawnArt.cat) Object.assign(DP.characters.cat, DP.drawnArt.cat);
 })(globalThis);

@@ -8,11 +8,14 @@
     "start": "electron .",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
-    "rive": "node rive/build.js"
+    "rive": "rigkit build",
+    "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py",
+    "art": "node rive/build-svg.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "rigkit": "github:farhadi-erfan/rigkit#16a2edf"
   },
   "dependencies": {
     "@rive-app/canvas-single": "^2.51.0"

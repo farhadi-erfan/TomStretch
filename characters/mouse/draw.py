@@ -1,19 +1,19 @@
-# The mouse, drawn as clean vector parts the same way as the cat
-# (../drawn/draw.py), over ChatGPT's mouse turnaround: reference-stage.png
-# (front) and reference-side.png (side, facing right), both 700 x 1000.
+# TomStretch's mouse, drawn the same way as the cat
+# (../cat/draw.py), over a front-and-side turnaround (700 x 1000 each).
 #
-#   python3 design/parts/mouse-drawn/draw.py            <part>.svg + layout.json
-#   python3 design/parts/mouse-drawn/draw.py --preview  + side-by-side previews
-#   python3 design/parts/mouse-drawn/draw.py --rive     rive/lib/mouse-drawn.json
+#   python3 draw.py              write mouse.rig.json
+#   python3 draw.py --preview    also preview-front.png / preview-side.png
+#   python3 draw.py --parts      also parts/ for the editor (rigkit editor)
 #
-# Same joint rules as the cat: every child limb starts with an unoutlined round
-# cap on its pivot, a hair narrower than its parent's end, drawn in front of it;
-# the torso ends in half-discs round the hips, under the thighs' caps.
-import json, math, os, sys
+# Joint rule: every child limb starts with an unoutlined round cap on its
+# pivot, a hair narrower than its parent's end, drawn in front of it; the
+# torso ends in half-discs round the hips, under the thighs' caps.
+import math, os, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'drawn'))
-from vec import capsule, capsule_open, ellipse, fill, line, sample, poly_d, to_cubics, bbox, INK, WHITE  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from tomstretch import climb_edge  # noqa: E402  (also puts rigkit on the path)
+from rigkit import Character, biped  # noqa: E402
+from rigkit.vec import capsule, capsule_open, ellipse, fill, line, sample, poly_d, INK, WHITE  # noqa: E402
 
 COAT = '#FCB656'
 FAR = '#E39D45'        # far limbs in the side view
@@ -151,17 +151,6 @@ EXTRA = {
     'blush': [fill(ellipse(312, 366, 22, 12), '#F79A9A', False), fill(ellipse(mx(312), 366, 22, 12), '#F79A9A', False)],
     'sweat': [fill('M600 150 Q616 180 612 194 Q600 208 588 194 Q584 180 600 150 Z', '#7CC7FF', width=4)],
 }
-ORDER = ['tail', 'ear-l', 'ear-r', 'torso', 'thigh-l', 'thigh-r', 'shin-l', 'shin-r', 'tuft', 'head', 'whiskers', 'nose',
-         'scarf', 'upper-arm-l', 'upper-arm-r', 'forearm-l', 'forearm-r']
-
-
-def write(name, elements):
-    x0, y0, x1, y1 = bbox(elements)
-    w, h = x1 - x0, y1 - y0
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.1f}" height="{h:.1f}" '
-           f'viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}">' + ''.join(elements) + '</svg>')
-    open(os.path.join(HERE, name + '.svg'), 'w').write(svg)
-    return [name, round(x0, 1), round(y0, 1), 1, 0, '']
 
 
 # ---- side view (facing right) ----------------------------------------------------
@@ -218,49 +207,13 @@ S['s-scarf'] = [
     fill('M340 484 C284 500 222 530 186 572 C254 562 312 534 346 506 Z', SCARF),
     fill('M332 438 C380 454 430 458 466 446 C474 466 472 488 462 504 C420 510 374 506 332 494 C324 476 324 456 332 438 Z', SCARF),
 ]
-SIDE_ORDER = ['s-tail', 's-thigh-f', 's-shin-f', 's-arm-f', 's-fore-f', 's-torso', 's-thigh-n', 's-shin-n',
-              's-ear-f', 's-tuft', 's-head', 's-eye', 's-pupil', 's-brow', 's-whiskers', 's-nose', 's-mouth-smile',
-              's-scarf', 's-arm-n', 's-fore-n']
 
 
-layout = [write(n, P[n]) for n in ORDER]
-for group, sets in (('eyes', EYES), ('mouth', MOUTHS)):
-    for option, parts in sets.items():
-        for name, els in parts.items():
-            e = write(name, els); e[0] = f'{option}|{name}'; e[5] = group; layout.append(e)
-json.dump(layout, open(os.path.join(HERE, 'layout.json'), 'w'), indent=0)
-print('wrote', len(layout), 'parts')
 
-
-def render(svg_body, out_png, ref_png):
-    import pymupdf
-    from PIL import Image
-    path = out_png.replace('.png', '.svg')
-    open(path, 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1000" viewBox="0 0 700 1000">' + svg_body + '</svg>')
-    pix = pymupdf.open(path)[0].get_pixmap(alpha=True)
-    art = Image.frombytes('RGBA', (pix.width, pix.height), pix.samples).resize((700, 1000))
-    ref = Image.open(os.path.join(HERE, ref_png)).convert('RGBA')
-    sbs = Image.new('RGBA', (1400, 1000), 'white'); sbs.paste(ref, (0, 0)); sbs.alpha_composite(art, (700, 0))
-    sbs.convert('RGB').save(out_png)
-
-
-if '--preview' in sys.argv:
-    front = [n for n in ORDER if n not in ('scarf', 'upper-arm-l', 'upper-arm-r', 'forearm-l', 'forearm-r')]
-    body = (''.join(''.join(P[n]) for n in front[:front.index('nose') + 1])
-            + ''.join(''.join(v) for v in EYES['open'].values()) + ''.join(MOUTHS['smile']['mouth-smile'])
-            + ''.join(''.join(P[n]) for n in ('scarf', 'upper-arm-l', 'upper-arm-r', 'forearm-l', 'forearm-r')))
-    render(body, os.path.join(HERE, 'side-by-side.png'), 'reference-stage.png')
-    render(''.join(''.join(S[n]) for n in SIDE_ORDER), os.path.join(HERE, 'side-by-side-side.png'), 'reference-side.png')
-    print('previews written')
-
-
-# ---- export for the Rive generator (rive/lib/rigs.js) -------------------------------
-# Rig units: the mouse's 80 x 96 box, feet centred at (40, 93).
-RIG_K = 88 / (955 - 30)            # tuft tip to sole -> 88 units
-RIG_O = (CX, 955, 40, 93)
-SIDE_O = (414, 955, 40, 93)
-STROKE_K = 3.5                     # outlines as thick on screen as the cat's
-
+# ---- the rig ----------------------------------------------------------------
+# Rig units: the mouse's 80 x 96 box, feet centred at (40, 93); tuft tip to
+# sole (stage y 30 to 955) is 88 units. Outlines are thickened 3.5x so they
+# read as thick on screen as the cat's.
 JOINTS = {
     'rig': (CX, 955), 'tail': (372, 776), 'torso': (CX, 760),
     'legL': HIP_L, 'shinL': KNEE_L, 'legR': HIP_R, 'shinR': KNEE_R,
@@ -277,33 +230,18 @@ SIDE_JOINTS = {
 }
 
 
-def rive_shapes(elements, O):
-    import re
-    R = lambda pt: [round((pt[0] - O[0]) * RIG_K + O[2], 3), round((pt[1] - O[1]) * RIG_K + O[3], 3)]
-    out = []
-    for e in elements:
-        for tag in re.findall(r'<path\b[^>]*/>', e):
-            at = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
-            if not at.get('d'): continue
-            subs = [{'closed': s['closed'], 'start': R(s['start']), 'segs': [{k: R(v) for k, v in seg.items()} for seg in s['segs']]}
-                    for s in to_cubics(at['d'])]
-            fillc = at.get('fill') if at.get('fill', 'none') != 'none' else None
-            stroke = at.get('stroke')
-            out.append({'paths': subs, 'fill': fillc, 'stroke': stroke,
-                        'width': round(float(at.get('stroke-width', 0)) * RIG_K * STROKE_K, 3) if stroke else 0})
-    return out
+art = dict(P)
+for sets in (EYES, MOUTHS):
+    for option in sets.values():
+        art.update(option)
+art.update(EXTRA)
 
+BOX, SCALE = (80, 96), 88 / (955 - 30)
+SIDE_FEET = (414, 955)
 
-if '--rive' in sys.argv:
-    flat = dict(P)
-    for sets in (EYES, MOUTHS):
-        for o in sets.values(): flat.update(o)
-    flat.update(EXTRA)
-    R = lambda O: (lambda pt: [round((pt[0] - O[0]) * RIG_K + O[2], 3), round((pt[1] - O[1]) * RIG_K + O[3], 3)])
-    data = {'joints': {k: R(RIG_O)(v) for k, v in JOINTS.items()},
-            'parts': {n: rive_shapes(els, RIG_O) for n, els in flat.items()},
-            'side': {'joints': {k: R(SIDE_O)(v) for k, v in SIDE_JOINTS.items()},
-                     'parts': {n: rive_shapes(els, SIDE_O) for n, els in S.items()}}}
-    out = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'rive', 'lib', 'mouse-drawn.json'))
-    json.dump(data, open(out, 'w'), separators=(',', ':'))
-    print('wrote', out, os.path.getsize(out), 'bytes')
+mouse = Character('mouse', box=BOX, scale=SCALE, feet=(40, 93), stroke_scale=3.5)
+mouse.view('front', biped.front(art, JOINTS), feet=(CX, 955), reference='../../design/parts/mouse-drawn/reference-stage.png')
+mouse.view('side', biped.side(S, SIDE_JOINTS, far_arm_clip=climb_edge(BOX, SCALE, SIDE_FEET, (40, 93), SIDE_JOINTS['sTorso'])),
+            feet=SIDE_FEET, reference='../../design/parts/mouse-drawn/reference-side.png')
+mouse.group('mouth', biped.groups()['mouth'])
+mouse.run()

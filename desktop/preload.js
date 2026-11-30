@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('deskpetBridge', {
   setInteractive: (on) => ipcRenderer.send('set-interactive', !!on),
   setOnStage: (on) => ipcRenderer.send('on-stage', !!on),
   readAsset: (name) => ipcRenderer.invoke('read-asset', name),
+  // Tom's extra states from the playground (in the order his .riv numbers them).
+  playgroundStates: () => ipcRenderer.invoke('playground-states'),
   // Running from source (npm start, the smoke test): Rive problems are errors,
   // not a quiet switch to the SVG drawing (see rive-renderer.js).
   strictArt: process.argv.includes('--deskpet-strict-art'),

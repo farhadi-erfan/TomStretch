@@ -60,6 +60,27 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
     fs.writeFileSync(path.join(dir, 'popup.png'), (await win.webContents.capturePage()).toPNG());
   };
 
+  // DESKPET_SMOKE_NOTE_EVAL=/path/to/script.js: run this in the playground's
+  // sticky note window when it opens (draw something, press the button).
+  if (process.env.DESKPET_SMOKE_NOTE_EVAL) {
+    const { BrowserWindow } = require('electron');
+    const done = new Set();
+    setInterval(() => {
+      for (const w of BrowserWindow.getAllWindows()) {
+        if (done.has(w.id) || w.isDestroyed() || !/note\.html$/.test(w.webContents.getURL())) continue;
+        done.add(w.id);
+        const go = () => w.webContents.executeJavaScript(fs.readFileSync(process.env.DESKPET_SMOKE_NOTE_EVAL, 'utf8')).then((r) => console.log('[note]', r)).catch((e) => console.log('[note] error', e.message));
+        if (w.webContents.isLoading()) w.webContents.once('did-finish-load', () => setTimeout(go, 500));
+        else setTimeout(go, 500);
+      }
+    }, 300);
+  }
+  // DESKPET_SMOKE_SHOTS=ms: also save the overlay every ms (shot-001.png, ...).
+  if (process.env.DESKPET_SMOKE_SHOTS) {
+    let n = 0;
+    setInterval(() => shot(`shot-${String(++n).padStart(3, '0')}.png`).catch(() => {}), +process.env.DESKPET_SMOKE_SHOTS);
+  }
+
   // DESKPET_SMOKE_EVAL=/path/to/script.js: instead of the break run, evaluate
   // that script in the overlay (it should return a promise of a string),
   // print the result, save eval.png and quit.

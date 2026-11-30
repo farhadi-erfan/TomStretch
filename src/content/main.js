@@ -8,6 +8,7 @@
     if (document.querySelector('desk-pet')) return;
 
     const world = { settings: await DP.settings.load(), sfx: DP.sfx };
+    if (DP.loadExtraStates) await DP.loadExtraStates(); // desktop: Tom's playground moves
     if (DP.loadRiveAssets) await DP.loadRiveAssets(world.settings); // desktop: the Rive art
     world.stage = new DP.Stage();
     world.cat = world.stage.addCharacter(DP.characters.cat);
@@ -20,6 +21,7 @@
     world.director = new DP.Director();
     world.behaviors = new DP.Behaviors(world);
     world.breaks = new DP.BreakSequence(world);
+    if (DP.Playground) world.playground = new DP.Playground(world); // desktop: draw something, Tom plays with it
 
     function apply(settings) {
       const pace = world.settings && DP.settings.visitPace(world.settings);
@@ -61,6 +63,8 @@
         sendResponse({ ok: true });
       } else if (msg.type === 'SCENE' && typeof world.behaviors[msg.name] === 'function' && world.settings.enabled) {
         world.playScene(msg.name);
+      } else if (msg.type.startsWith('PLAYGROUND_') && world.playground && world.settings.enabled) {
+        world.playground.onMessage(msg);
       } else if (msg.type === 'BREAK_RETURN') {
         world.breaks.onReturn();
       }

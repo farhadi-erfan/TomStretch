@@ -124,6 +124,20 @@
       this._blankTimer = setTimeout(tick, 1500);
     }
 
+    // Take this renderer off its element (before mounting another).
+    destroy() {
+      clearTimeout(this._loadTimer);
+      clearTimeout(this._blankTimer);
+      try {
+        if (this.rive) this.rive.cleanup();
+      } catch (e) {
+        /* already gone */
+      }
+      if (this.canvas) this.canvas.remove();
+      if (this.fb && this.fb.puppet) this.fb.puppet.destroy();
+      this.fb = { setState() {}, setFacing() {}, lookAt() {}, setHolding() {} }; // inert from now on
+    }
+
     _fallBack(why) {
       if (this.fb) return;
       if (strict()) {
@@ -247,6 +261,42 @@
 
   DP.rendererFor = function (def) {
     return g.rive && def.rive && def.rive.buffer ? new RiveRenderer(def) : new DP.SvgRigRenderer(def);
+  };
+
+  // Extra states (the playground's moves for Tom), appended in the order his
+  // .riv numbers them: [{name, view, mouth}].
+  DP.addStates = function (list) {
+    for (const st of list || []) DP.STATES[st.name] = { view: st.view, mouth: st.mouth };
+    DP.RIVE_STATE_IDS = Object.keys(DP.STATES);
+  };
+
+  // Load the playground's states before the characters are made (desktop).
+  DP.loadExtraStates = async function () {
+    const bridge = g.deskpetBridge;
+    if (!bridge || !bridge.playgroundStates) return;
+    try {
+      DP.addStates(await bridge.playgroundStates());
+    } catch (e) {
+      /* no playground yet */
+    }
+  };
+
+  // Swap a character's .riv for a new one (the playground's rebuilt Tom), in
+  // place: same position, state, heading and gaze.
+  DP.swapRiveArt = function (character, bytes, states) {
+    DP.addStates(states);
+    const def = character.def;
+    def.rive.buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    const old = character.renderer;
+    if (old && old.destroy) old.destroy();
+    character.renderer = DP.rendererFor(def);
+    character.renderer.mount(character.el);
+    const state = character.state;
+    character.state = null;
+    character.setScale(character.scale);
+    character.setState(state || 'idle');
+    character.face(character.dir);
+    character.gaze(0, 0);
   };
 
   DP.RiveRenderer = RiveRenderer;

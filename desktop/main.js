@@ -507,6 +507,7 @@ function togglePanel() {
 }
 
 let trayMenu = null;
+let updater = null; // "Update from project" (updater.js)
 
 // The right-click menu (a left click opens the settings panel).
 function buildTrayMenu() {
@@ -546,6 +547,7 @@ function buildTrayMenu() {
       },
       { label: 'Settings…', click: openSettings },
       { type: 'separator' },
+      { label: updater ? updater.label() : 'Update from project', enabled: !!updater && !updater.busy, visible: !!updater && updater.available(), click: () => updater.run() },
       { label: 'Show log file', click: () => shell.showItemInFolder(logFile()) },
       { label: 'Quit TomStretch', click: () => app.quit() },
     ])
@@ -634,8 +636,13 @@ app.whenReady().then(() => {
       if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('message', { type: 'PLAYGROUND_CHANGED' });
     },
   });
+  updater = require('./updater').create({ app, dialog, shell, log, logFile, onChange: () => buildTrayMenu() });
   createOverlay();
   createTray();
+  if (process.env.DESKPET_UPDATE_NOW) {
+    delete process.env.DESKPET_UPDATE_NOW; // once: the updated app must not update again
+    setTimeout(() => updater.run(), 3000); // dev aid: runs the menu's Update
+  }
   startWindowTracker();
   scanSoon(1500);
   schedule();

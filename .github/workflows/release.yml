@@ -12,7 +12,12 @@ permissions:
   contents: write
 
 jobs:
+  # The same checks as CI (ci.yml): no installers from stale Rive art.
+  check:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: check
     strategy:
       fail-fast: false
       matrix:

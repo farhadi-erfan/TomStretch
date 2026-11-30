@@ -9,14 +9,14 @@
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
     "rive": "rigkit build && node rive/install-svg.js",
-    "rive:no-publish": "rigkit build --no-publish && node rive/install-svg.js",
+    "rive:publish": "rigkit build --rive && node rive/install-svg.js",
     "rive:check": "rigkit check",
     "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py"
   },
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
-    "rigkit": "github:farhadi-erfan/rigkit#d14d01e"
+    "rigkit": "github:farhadi-erfan/rigkit#91beabc"
   },
   "dependencies": {
     "@rive-app/canvas-single": "^2.51.0"

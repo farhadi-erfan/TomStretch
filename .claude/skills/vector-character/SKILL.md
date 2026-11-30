@@ -8,8 +8,8 @@ description: Turn a character idea or a generated reference image into a rigged 
 The cat and mouse are drawn and built with [rigkit](https://github.com/farhadi-erfan/rigkit). **Follow the `rigkit` skill (`.claude/skills/rigkit/SKILL.md`) for the process**: the reference turnaround, drawing parts in code with round joints, the preview checks, building. This file is only what is particular to TomStretch.
 
 ```
-characters/<char>/draw.py ─► <char>.rig.json ─► npm run rive (rigkit build) ─┬─► rive/<char>/scene.rml ─► (rive login) ─► assets/rive/<char>.riv  (desktop: the art)
-  (npm run draw)                                                             └─► src/content/characters/<char>.rigkit.js  (fallback: extension, Simple art)
+characters/<char>/draw.py ─► <char>.rig.json ─► npm run rive (rigkit build) ─┬─► rive/<char>.rigkit.js ─► src/content/characters/  (the art: animated SVG)
+  (npm run draw)                                                             └─► npm run rive:publish ─► assets/rive/<char>.riv  (optional Rive art)
                        rigkit.config.js: the app's states.js order, state machine "Pet", per-character options
 ```
 
@@ -38,8 +38,8 @@ Besides the drawing and an entry in `rigkit.config.js` (with `riv: 'assets/rive/
 
 ## Check it in the app
 
-- **Rive file:** `npm run rive` verifies the markup and renders `rive/<char>/build/<char>.png`. To check one state, render a frame with the Rive CLI's `--commands`: `viewport 400x400`, `fit contain`, `data state=19` (walk = 1, climb = 19), `advance 400ms`, `screenshot out.png`. Write `advance` in ms.
-- **Publishing is required.** Rive is the app's art; the SVG is only a fallback. `npm run rive` publishes the `.riv` files and stops with an error when the Rive CLI isn't signed in. Never sign in for the user, and never treat the SVG as a substitute: stop, ask them to run `rive login`, then run `npm run rive` again. Art work isn't done until `npm run rive:check` passes (it fails when a `.riv` is missing or behind its drawing; the smoke test runs it too). Test on Rive: running from source there's no SVG fallback, and the smoke test fails if the pets aren't drawn with Rive. A Free plan adds Rive's splash watermark; say so and leave it alone.
+- **Rive file (optional):** `npm run rive:publish` verifies the markup and renders `rive/<char>/build/<char>.png`. To check one state, render a frame with the Rive CLI's `--commands`: `viewport 400x400`, `fit contain`, `data state=19` (walk = 1, climb = 19), `advance 400ms`, `screenshot out.png`. Write `advance` in ms.
+- **The SVG is the art.** `npm run rive` builds rigkit's animated SVG (no Rive needed) and `npm run rive:check` must pass before art work is done (CI and the smoke test run it). Rive is an optional export: `npm run rive:publish` writes `assets/rive/*.riv` and needs the user's own `rive login`; never sign in for them, and a Free plan has a monthly publish allowance and a splash watermark.
 - **Demo page** (SVG): start the `demo` server from `.claude/launch.json` on port 8765 and open `demo/`. Reload the `.rigkit.js` files with `fetch(src, {cache: 'reload'})`, or the browser serves the old file. Play states from the console: `DeskPet.world.cat.setState('climb')`, `face(-1)`, `say('Hi!', 3000)` (raises the sign paw).
 - **Desktop app** (Rive): `DESKPET_SMOKE=<dir> npx electron .` runs a full break, saves screenshots and logs the renderer, which should be `RiveRenderer`. `DESKPET_SMOKE_EVAL=<script>` poses the pets for a screenshot; stub `behaviors.setState` / routines first so a scene doesn't override your pose.
 - **Feet:** the gap between sole and ground in a screenshot should be 0; if not, fix `sole`.

@@ -34,7 +34,7 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
     app.exit(1);
     return;
   }
-  console.log('[smoke] rigkit check: every .riv matches its drawing');
+  console.log('[smoke] rigkit check: the art matches its drawing');
 
   // The pets must be drawn the way the settings say: rigkit's animated SVG by
   // default, Rive when "Rive art" is on. Anything else (a missing drawing, a

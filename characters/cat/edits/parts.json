@@ -1,0 +1,21 @@
+{
+  "rigkit-parts": 1,
+  "parts": {
+    "sHead-2": {
+      "shapes": true
+    },
+    "s-eyebrow": {
+      "shapes": true,
+      "split": "sHead-2",
+      "base": [
+        364,
+        132,
+        178,
+        216
+      ]
+    },
+    "smSmile": {
+      "shapes": true
+    }
+  }
+}

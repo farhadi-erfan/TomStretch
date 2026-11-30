@@ -17,7 +17,7 @@
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
-    "rigkit": "github:farhadi-erfan/rigkit#c78158a"
+    "rigkit": "github:farhadi-erfan/rigkit#6ba17b7"
   },
   "dependencies": {
     "@rive-app/canvas-single": "^2.51.0"

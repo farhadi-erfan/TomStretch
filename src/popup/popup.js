@@ -65,6 +65,54 @@
     btn.addEventListener('click', () => save({ pausedUntil: Date.now() + Number(btn.dataset.pause) * 60000 }));
   }
   $('resume').addEventListener('click', () => save({ pausedUntil: 0 }));
+
+  // ---- Playground (desktop): drawings Tom can play with --------------------------
+  async function renderPlayground() {
+    if (!window.deskpetBridge) return;
+    const st = (await send({ type: 'PLAYGROUND_STATUS' })) || {};
+    $('pgNew').disabled = !!st.blocked || st.busy;
+    $('pgStatus').textContent = st.blocked || (st.busy ? 'Tom is busy with a drawing…' : '');
+    const list = (await send({ type: 'PLAYGROUND_LIST' })) || [];
+    const ul = $('pgList');
+    ul.textContent = '';
+    for (const d of list) {
+      const li = document.createElement('li');
+      const img = document.createElement('img');
+      img.alt = '';
+      if (d.thumb) img.src = d.thumb;
+      const name = document.createElement('div');
+      name.className = 'pg-name';
+      const b = document.createElement('b');
+      b.textContent = d.title;
+      const small = document.createElement('small');
+      small.textContent = d.summary || d.description || '';
+      name.title = [d.description, d.summary].filter(Boolean).join(' · ');
+      name.append(b, small);
+      const playBtn = document.createElement('button');
+      playBtn.textContent = 'Play';
+      playBtn.title = `Tom plays with ${d.title}`;
+      playBtn.onclick = () => send({ type: 'PLAYGROUND_PLAY', id: d.id });
+      const del = document.createElement('button');
+      del.textContent = 'Delete';
+      del.title = `Delete ${d.title}`;
+      del.onclick = async () => {
+        if (!confirm(`Delete "${d.title}"? Tom forgets how to play with it.`)) return;
+        await send({ type: 'PLAYGROUND_DELETE', id: d.id });
+        renderPlayground();
+      };
+      li.append(img, name, playBtn, del);
+      ul.append(li);
+    }
+  }
+  $('pgNew').addEventListener('click', async () => {
+    const r = await send({ type: 'PLAYGROUND_NEW' });
+    if (r && !r.ok) $('pgStatus').textContent = r.reason;
+  });
+  if (window.deskpetBridge) {
+    chrome.runtime.onMessage.addListener((msg) => msg && msg.type === 'PLAYGROUND_CHANGED' && renderPlayground());
+    addEventListener('focus', renderPlayground);
+    renderPlayground();
+  }
   if ($('quit')) $('quit').addEventListener('click', () => send({ type: 'QUIT' }));
 
   const clock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });

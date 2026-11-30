@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <title>TomStretch</title>
 <style>html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }</style>
 </head>
@@ -31,6 +31,7 @@
 <script src="../src/content/behaviors/director.js"></script>
 <script src="../src/content/behaviors/behaviors.js"></script>
 <script src="../src/content/break/break-sequence.js"></script>
+<script src="../src/content/behaviors/playground.js"></script>
 <script src="../src/content/main.js"></script>
 <script src="overlay-bridge.js"></script>
 </body>

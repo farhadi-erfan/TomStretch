@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Sticky note</title>
+<link rel="stylesheet" href="note.css">
+</head>
+<body>
+<div class="note" id="note">
+  <div class="tape"></div>
+  <div class="bar drag">
+    <input id="title" maxlength="60" placeholder="Title (optional)" autocomplete="off">
+    <button class="x" id="cancel" title="Close (Esc)" aria-label="Close">×</button>
+  </div>
+  <canvas id="pad" width="380" height="330" aria-label="Drawing area"></canvas>
+  <div class="tools" role="toolbar" aria-label="Drawing tools">
+    <div class="group" id="colors"></div>
+    <div class="group">
+      <button class="tool size" data-size="3" title="Thin"><i style="width:4px;height:4px"></i></button>
+      <button class="tool size on" data-size="6" title="Medium"><i style="width:7px;height:7px"></i></button>
+      <button class="tool size" data-size="12" title="Thick"><i style="width:12px;height:12px"></i></button>
+    </div>
+    <div class="group">
+      <button class="tool" id="fill" title="Fill: closes each stroke into a filled shape" aria-pressed="false">Fill</button>
+      <button class="tool" id="eraser" title="Eraser: removes the strokes you touch" aria-pressed="false">Erase</button>
+    </div>
+    <div class="group">
+      <button class="tool" id="undo" title="Undo (⌘Z)">↶</button>
+      <button class="tool" id="redo" title="Redo (⇧⌘Z)">↷</button>
+      <button class="tool" id="clear" title="Clear the note">Clear</button>
+    </div>
+  </div>
+  <textarea id="desc" maxlength="400" rows="2" placeholder="What is it? What should Tom do with it? (optional)"></textarea>
+  <div class="foot">
+    <span id="msg" role="status"></span>
+    <button class="go" id="go" disabled>Bring it to life</button>
+  </div>
+</div>
+<script src="note.js"></script>
+</body>
+</html>

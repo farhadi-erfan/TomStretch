@@ -5,3 +5,7 @@ dist/
 .DS_Store
 __pycache__/
 
+
+# API keys for the playground (never commit)
+.env
+.env.*

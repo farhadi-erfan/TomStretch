@@ -124,6 +124,20 @@
       this._blankTimer = setTimeout(tick, 1500);
     }
 
+    // Take this renderer off its element (before mounting another).
+    destroy() {
+      clearTimeout(this._loadTimer);
+      clearTimeout(this._blankTimer);
+      try {
+        if (this.rive) this.rive.cleanup();
+      } catch (e) {
+        /* already gone */
+      }
+      if (this.canvas) this.canvas.remove();
+      if (this.fb && this.fb.puppet) this.fb.puppet.destroy();
+      this.fb = { setState() {}, setFacing() {}, lookAt() {}, setHolding() {} }; // inert from now on
+    }
+
     _fallBack(why) {
       if (this.fb) return;
       if (strict()) {
@@ -229,8 +243,9 @@
   DP.loadRiveAssets = async function (settings = {}) {
     const bridge = g.deskpetBridge;
     if (!bridge || !bridge.readAsset) return; // the Chrome extension: SVG by design
+    if (!settings.riveArt) return; // the default: rigkit's animated SVG
     const missing = (why) => {
-      if (bridge.strictArt && !settings.simpleArt) console.error('[DeskPet] no Rive art:', why, '- no SVG fallback when running from source; run `rive login`, then `npm run rive`');
+      if (bridge.strictArt && settings.riveArt) console.error('[DeskPet] no Rive art:', why, '- with Rive art on, running from source, there is no SVG fallback; run `rive login`, then `npm run rive`');
     };
     if (!g.rive) return missing('the Rive runtime did not load');
     for (const def of Object.values(DP.characters)) {
@@ -248,6 +263,7 @@
   DP.rendererFor = function (def) {
     return g.rive && def.rive && def.rive.buffer ? new RiveRenderer(def) : new DP.SvgRigRenderer(def);
   };
+
 
   DP.RiveRenderer = RiveRenderer;
 })(globalThis);

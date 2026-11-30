@@ -1,0 +1,54 @@
+// Builds the playground's art with rigkit, in its own process:
+//   node build-worker.js <job.json> <result.json>
+// job: {root, out, asset?: {id, rig, states}, tomStates: [{name, view, mouth, frames, loop, parts}]}
+// Writes rigkit's animated SVG art (no Rive, so no sign-in or publishing):
+//   <out>/drawings/<id>/asset.art.json   the object
+//   <out>/cat.art.json + cat-states.json  Tom, with every drawing's moves
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const [jobFile, resultFile] = process.argv.slice(2);
+const job = JSON.parse(fs.readFileSync(jobFile, 'utf8'));
+const rigkit = require(path.join(job.root, 'node_modules', 'rigkit'));
+
+const states = (list, extra) => Object.fromEntries(list.map((s) => [s.name, extra ? extra(s) : {}]));
+const poses = (list) => Object.fromEntries(list.map((s) => [s.name, { frames: s.frames, loop: s.loop, parts: s.parts }]));
+const art = (rig, setup, ch) => rigkit.svg.build(rig, setup, ch, rigkit.rive.frameOf(rig, setup.margin));
+
+try {
+  const result = {};
+
+  if (job.asset) {
+    const { id, rig, states: list } = job.asset;
+    const setup = { states: states(list), poses: () => poses(list), switches: {}, inputs: {}, stateMachine: 'Main', margin: { x: 40, top: 60, bottom: 10 }, anchor: 'bottom', blendMs: 90 };
+    const file = path.join(job.out, 'drawings', id, 'asset.art.json');
+    fs.writeFileSync(file, JSON.stringify(art(rig, setup, { name: 'asset', artboard: 'Asset', options: {} })));
+    result.asset = { art: file };
+  }
+
+  // Tom, with every drawing's moves after his own.
+  const cfg = rigkit.config.load(path.join(job.root, 'rigkit.config.js'));
+  const ch = cfg.characters.find((c) => c.name === 'cat');
+  const rig = rigkit.config.readRig(ch);
+  const base = rigkit.config.setupFor(cfg, ch);
+  const artFile = path.join(job.out, 'cat.art.json');
+  const statesFile = path.join(job.out, 'cat-states.json');
+  if (job.tomStates.length) {
+    const setup = {
+      ...base,
+      states: { ...base.states, ...states(job.tomStates, (s) => ({ view: s.view, mouth: s.mouth })) },
+      poses: (o) => ({ ...base.poses(o), ...poses(job.tomStates) }),
+    };
+    fs.writeFileSync(artFile, JSON.stringify(art(rig, setup, ch)));
+    fs.writeFileSync(statesFile, JSON.stringify(job.tomStates.map((s) => ({ name: s.name, view: s.view, mouth: s.mouth }))));
+    result.cat = { art: artFile, states: job.tomStates.length };
+  } else {
+    for (const f of [artFile, statesFile]) fs.rmSync(f, { force: true });
+    result.cat = null;
+  }
+  fs.writeFileSync(resultFile, JSON.stringify({ ok: true, ...result }));
+} catch (e) {
+  fs.writeFileSync(resultFile, JSON.stringify({ ok: false, error: e.message }));
+  process.exitCode = 1;
+}

@@ -40,4 +40,15 @@ body.desktop .desktop-only { display: flex; }
 body.desktop .ext-only { display: none; }
 body.desktop { width: auto; }
 .hint { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+body.desktop .pg { display: block; }
+.pg-hint { margin: 0 0 8px; color: var(--muted); }
+.pg-status { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.pg-status:empty { display: none; }
+.pg-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pg-list li { display: flex; align-items: center; gap: 8px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; }
+.pg-list img { width: 40px; height: 35px; object-fit: contain; background: #fff; border-radius: 5px; flex: none; }
+.pg-list .pg-name { flex: 1; min-width: 0; }
+.pg-list .pg-name b, .pg-list .pg-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-list .pg-name small { color: var(--muted); }
+.pg-list button { flex: none; padding: 4px 8px; }
 body.panel { overflow-y: auto; }

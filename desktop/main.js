@@ -170,12 +170,32 @@ const handlers = {
     const times = [nextBreakAt, snoozeAt].filter(Boolean);
     return { nextBreakAt: times.length ? Math.min(...times) : null };
   },
+  // The playground (desktop/playground): draw something, Tom plays with it.
+  PLAYGROUND_STATUS() {
+    return playground ? playground.status() : { blocked: 'not ready' };
+  },
+  PLAYGROUND_LIST() {
+    return playground ? playground.list() : [];
+  },
+  PLAYGROUND_NEW() {
+    if (settingsWin) settingsWin.hide(); // out of the way of the note
+    return playground.openNote();
+  },
+  PLAYGROUND_PLAY(msg) {
+    if (settingsWin) settingsWin.hide();
+    return playground.play(String(msg.id));
+  },
+  PLAYGROUND_DELETE(msg) {
+    return playground.remove(String(msg.id));
+  },
 };
+
+let playground = null;
 
 ipcMain.handle('message', (e, msg) => (msg && handlers[msg.type] ? handlers[msg.type](msg) : null));
 // Character art files (assets/rive/*.riv). Only that folder, only by file name.
 ipcMain.handle('read-asset', (e, name) => {
-  if (getSettings().simpleArt) return null; // the renderer then uses the SVG characters
+  if (!getSettings().riveArt) return null; // the default: rigkit's animated SVG
   try {
     return fs.readFileSync(path.join(__dirname, '..', 'assets', 'rive', path.basename(String(name))));
   } catch (err) {
@@ -497,6 +517,13 @@ function buildTrayMenu() {
     Menu.buildFromTemplate([
       { label: 'Take a break now', click: () => triggerBreak(true) },
       { label: 'Reach for the pointer', click: () => overlay.webContents.send('message', { type: 'SCENE', name: 'wrongMouse' }) },
+      {
+        label: 'Playground',
+        submenu: [
+          { label: 'New drawing…', click: () => playground && playground.openNote() },
+          ...(playground ? playground.list() : []).map((d) => ({ label: `Play: ${d.title}`, click: () => playground.play(d.id) })),
+        ],
+      },
       { label: `Snooze ${s.snoozeMinutes} min`, click: () => handlers.SNOOZE({}) },
       { type: 'separator' },
       { label: 'Pause breaks for 30 min', visible: s.mode === 'remind', click: () => saveSettings({ pausedUntil: Date.now() + 30 * 60000 }) },
@@ -509,11 +536,11 @@ function buildTrayMenu() {
       { type: 'separator' },
       { label: 'Climb on things inside windows', type: 'checkbox', checked: s.visionTerrain, click: (item) => saveSettings({ visionTerrain: item.checked }) },
       {
-        label: 'Simple art (if a pet is invisible)',
+        label: 'Rive art (experimental)',
         type: 'checkbox',
-        checked: s.simpleArt,
+        checked: s.riveArt,
         click: (item) => {
-          saveSettings({ simpleArt: item.checked });
+          saveSettings({ riveArt: item.checked });
           if (overlay) overlay.webContents.reload();
         },
       },
@@ -595,6 +622,18 @@ app.whenReady().then(() => {
   if (app.dock) app.dock.hide(); // menu-bar app: no Dock icon
   if (process.platform === 'win32') app.setAppUserModelId('app.deskpet.desktop'); // groups and names it in Windows
   loadStore();
+  playground = require('./playground').create({
+    app,
+    BrowserWindow,
+    ipcMain,
+    screen,
+    log,
+    overlay: () => (overlayLive() ? overlay : null),
+    onChange: () => {
+      buildTrayMenu();
+      if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('message', { type: 'PLAYGROUND_CHANGED' });
+    },
+  });
   createOverlay();
   createTray();
   startWindowTracker();

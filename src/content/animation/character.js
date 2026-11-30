@@ -19,6 +19,9 @@
     constructor(def) {
       this.def = def;
     }
+    destroy() {
+      if (this.puppet) this.puppet.destroy();
+    }
     mount(el) {
       this.el = el;
       // fallback: the SVG on purpose (the Chrome extension, Simple art, or a

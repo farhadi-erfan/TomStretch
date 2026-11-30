@@ -1,6 +1,6 @@
 {
   "name": "tomstretch",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "A cat and mouse who live on your desktop, climb your windows, and nudge you to take stretch breaks.",
   "private": true,
   "main": "desktop/main.js",
@@ -9,14 +9,14 @@
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
     "rive": "rigkit build && node rive/install-svg.js",
-    "rive:no-publish": "rigkit build --no-publish && node rive/install-svg.js",
+    "rive:publish": "rigkit build --rive && node rive/install-svg.js",
     "rive:check": "rigkit check",
     "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py"
   },
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
-    "rigkit": "github:farhadi-erfan/rigkit#829f31b"
+    "rigkit": "github:farhadi-erfan/rigkit#91beabc"
   },
   "dependencies": {
     "@rive-app/canvas-single": "^2.51.0"

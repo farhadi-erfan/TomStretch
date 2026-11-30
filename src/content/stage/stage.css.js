@@ -50,6 +50,29 @@
 .dp-sign-choice:focus-visible { outline: 2px solid #2b6cb0; outline-offset: 2px; }
 
 /* Impact stars where the mouse meets the pointer. */
+/* The playground: the drawing in flight, the dust cloud, the object. */
+.dp-pg-drawing { position: absolute; z-index: 3; transform-origin: 50% 50%; transition: opacity .25s; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+.dp-pg-object { position: absolute; left: 0; bottom: 0; z-index: 3; transform-origin: 50% 50%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+/* Opacity, not visibility: the Rive canvas inside sets its own visibility. */
+.dp-pg-object.dp-hidden { opacity: 0; }
+.dp-pg-dust { position: absolute; bottom: 0; z-index: 4; animation: dp-pg-wobble .5s ease-in-out infinite alternate; }
+.dp-pg-dust i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffaf0, #e9dcc4 60%, #cbb894); box-shadow: inset -4px -6px 0 rgba(120, 95, 60, .18); animation: dp-pg-puff .7s ease-in-out infinite alternate; }
+.dp-pg-dust i:nth-child(1) { left: 0; bottom: 4%; width: 46%; height: 52%; }
+.dp-pg-dust i:nth-child(2) { left: 26%; bottom: 22%; width: 52%; height: 62%; animation-delay: -.2s; }
+.dp-pg-dust i:nth-child(3) { right: 0; bottom: 2%; width: 48%; height: 54%; animation-delay: -.4s; }
+.dp-pg-dust i:nth-child(4) { left: 14%; bottom: 0; width: 40%; height: 36%; animation-delay: -.1s; }
+.dp-pg-dust i:nth-child(5) { right: 10%; bottom: 40%; width: 34%; height: 40%; animation-delay: -.5s; }
+.dp-pg-dust b { position: absolute; font: 900 22px/1 system-ui, sans-serif; color: #f2b134; text-shadow: 0 0 2px #7a4b00; animation: dp-pg-pop 1.1s ease-in-out infinite; }
+.dp-pg-dust b:nth-of-type(1) { left: 8%; top: 4%; }
+.dp-pg-dust b:nth-of-type(2) { right: 6%; top: 18%; animation-delay: -.35s; color: #e8463c; }
+.dp-pg-dust b:nth-of-type(3) { left: 46%; top: -8%; animation-delay: -.7s; color: #3b2a20; }
+.dp-pg-dust b:nth-of-type(4) { right: 30%; bottom: 8%; animation-delay: -.9s; }
+.dp-pg-dust.dp-pg-dust-out { animation: dp-pg-out .55s ease-out forwards; }
+@keyframes dp-pg-wobble { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(3deg) scale(1.04); } }
+@keyframes dp-pg-puff { from { transform: scale(.92) translateY(2px); } to { transform: scale(1.08) translateY(-3px); } }
+@keyframes dp-pg-pop { 0%, 100% { transform: scale(.4); opacity: 0; } 40% { transform: scale(1.2) rotate(20deg); opacity: 1; } 70% { opacity: 0; } }
+@keyframes dp-pg-out { to { transform: scale(1.5); opacity: 0; } }
+
 .dp-burst {
   position: absolute; z-index: 3; width: 0; height: 0; font-size: 26px; line-height: 0; color: #ffcf33;
   text-shadow: 0 0 2px #7a4b00; animation: dp-burst .55s ease-out forwards;

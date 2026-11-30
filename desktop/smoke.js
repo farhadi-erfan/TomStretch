@@ -34,16 +34,17 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
     app.exit(1);
     return;
   }
-  console.log('[smoke] rigkit check: every .riv matches its drawing');
+  console.log('[smoke] rigkit check: the art matches its drawing');
 
-  // The pets must be drawn with Rive (not the SVG fallback) unless the
-  // profile chose Simple art: anything else fails the run straight away.
+  // The pets must be drawn the way the settings say: rigkit's animated SVG by
+  // default, Rive when "Rive art" is on. Anything else (a missing drawing, a
+  // Rive file that failed) fails the run straight away.
   const artCheck = async () => {
-    const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { simpleArt: !!w.settings.simpleArt, pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, error: c.el.dataset.riveError || null })) }; })())`));
-    if (r.simpleArt) return console.log('[smoke] art: Simple art chosen, SVG expected');
-    const bad = r.pets.filter((p) => p.renderer !== 'RiveRenderer' || p.error);
-    if (!bad.length) return console.log('[smoke] art: Rive', r.pets.map((p) => p.name).join(', '));
-    console.log('[smoke] FAIL: not drawn with Rive:', JSON.stringify(bad), '- run `rive login`, then `npm run rive`');
+    const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { rive: !!w.settings.riveArt, pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, drawn: !!c.el.querySelector('svg.rk, canvas'), error: c.el.dataset.riveError || null })) }; })())`));
+    const want = r.rive ? 'RiveRenderer' : 'SvgRigRenderer';
+    const bad = r.pets.filter((p) => p.renderer !== want || !p.drawn || p.error);
+    if (!bad.length) return console.log(`[smoke] art: ${r.rive ? 'Rive' : 'SVG'}`, r.pets.map((p) => p.name).join(', '));
+    console.log(`[smoke] FAIL: not drawn with ${r.rive ? 'Rive' : "rigkit's SVG"}:`, JSON.stringify(bad));
     app.exit(1);
   };
 
@@ -59,6 +60,27 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
     console.log('[popup]', await win.webContents.executeJavaScript(fs.readFileSync(process.env.DESKPET_SMOKE_POPUP_EVAL, 'utf8')));
     fs.writeFileSync(path.join(dir, 'popup.png'), (await win.webContents.capturePage()).toPNG());
   };
+
+  // DESKPET_SMOKE_NOTE_EVAL=/path/to/script.js: run this in the playground's
+  // sticky note window when it opens (draw something, press the button).
+  if (process.env.DESKPET_SMOKE_NOTE_EVAL) {
+    const { BrowserWindow } = require('electron');
+    const done = new Set();
+    setInterval(() => {
+      for (const w of BrowserWindow.getAllWindows()) {
+        if (done.has(w.id) || w.isDestroyed() || !/note\.html$/.test(w.webContents.getURL())) continue;
+        done.add(w.id);
+        const go = () => w.webContents.executeJavaScript(fs.readFileSync(process.env.DESKPET_SMOKE_NOTE_EVAL, 'utf8')).then((r) => console.log('[note]', r)).catch((e) => console.log('[note] error', e.message));
+        if (w.webContents.isLoading()) w.webContents.once('did-finish-load', () => setTimeout(go, 500));
+        else setTimeout(go, 500);
+      }
+    }, 300);
+  }
+  // DESKPET_SMOKE_SHOTS=ms: also save the overlay every ms (shot-001.png, ...).
+  if (process.env.DESKPET_SMOKE_SHOTS) {
+    let n = 0;
+    setInterval(() => shot(`shot-${String(++n).padStart(3, '0')}.png`).catch(() => {}), +process.env.DESKPET_SMOKE_SHOTS);
+  }
 
   // DESKPET_SMOKE_EVAL=/path/to/script.js: instead of the break run, evaluate
   // that script in the overlay (it should return a promise of a string),

@@ -8,7 +8,7 @@
     if (document.querySelector('desk-pet')) return;
 
     const world = { settings: await DP.settings.load(), sfx: DP.sfx };
-    if (DP.loadExtraStates) await DP.loadExtraStates(); // desktop: Tom's playground moves
+    if (DP.loadPlaygroundCat) await DP.loadPlaygroundCat(); // desktop: Tom with the playground's moves
     if (DP.loadRiveAssets) await DP.loadRiveAssets(world.settings); // desktop: the Rive art
     world.stage = new DP.Stage();
     world.cat = world.stage.addCharacter(DP.characters.cat);

@@ -30,9 +30,23 @@ function simplify(pts, eps) {
   return simplify(pts.slice(0, at + 1), eps).slice(0, -1).concat(simplify(pts.slice(at), eps));
 }
 
+// Simplify a closed loop: its ends meet, so split it at the point farthest
+// from the start and simplify each half (RDP needs two distinct ends).
+function simplifyLoop(points, eps) {
+  let pts = points.slice();
+  const [a, z] = [pts[0], pts[pts.length - 1]];
+  if (pts.length > 2 && Math.hypot(a[0] - z[0], a[1] - z[1]) < 2) pts.pop();
+  if (pts.length < 4) return pts;
+  let far = 1;
+  for (let i = 1; i < pts.length; i++) if (Math.hypot(pts[i][0] - a[0], pts[i][1] - a[1]) > Math.hypot(pts[far][0] - a[0], pts[far][1] - a[1])) far = i;
+  const one = simplify(pts.slice(0, far + 1), eps);
+  const two = simplify(pts.slice(far).concat([a]), eps);
+  return one.concat(two.slice(1, -1));
+}
+
 // Points -> {closed, start, segs: [{c1, c2, p}]} (Catmull-Rom as cubics).
 function smooth(points, closed, R) {
-  let pts = simplify(points, 1.2);
+  let pts = closed ? simplifyLoop(points, 1.2) : simplify(points, 1.2);
   if (pts.length === 1) pts = [pts[0], [pts[0][0] + 0.5, pts[0][1]]]; // a dot
   const n = pts.length;
   const at = (i) => (closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]);

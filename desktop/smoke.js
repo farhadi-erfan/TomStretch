@@ -36,14 +36,15 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
   }
   console.log('[smoke] rigkit check: every .riv matches its drawing');
 
-  // The pets must be drawn with Rive (not the SVG fallback) unless the
-  // profile chose Simple art: anything else fails the run straight away.
+  // The pets must be drawn the way the settings say: rigkit's animated SVG by
+  // default, Rive when "Rive art" is on. Anything else (a missing drawing, a
+  // Rive file that failed) fails the run straight away.
   const artCheck = async () => {
-    const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { simpleArt: !!w.settings.simpleArt, pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, error: c.el.dataset.riveError || null })) }; })())`));
-    if (r.simpleArt) return console.log('[smoke] art: Simple art chosen, SVG expected');
-    const bad = r.pets.filter((p) => p.renderer !== 'RiveRenderer' || p.error);
-    if (!bad.length) return console.log('[smoke] art: Rive', r.pets.map((p) => p.name).join(', '));
-    console.log('[smoke] FAIL: not drawn with Rive:', JSON.stringify(bad), '- run `rive login`, then `npm run rive`');
+    const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { rive: !!w.settings.riveArt, pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, drawn: !!c.el.querySelector('svg.rk, canvas'), error: c.el.dataset.riveError || null })) }; })())`));
+    const want = r.rive ? 'RiveRenderer' : 'SvgRigRenderer';
+    const bad = r.pets.filter((p) => p.renderer !== want || !p.drawn || p.error);
+    if (!bad.length) return console.log(`[smoke] art: ${r.rive ? 'Rive' : 'SVG'}`, r.pets.map((p) => p.name).join(', '));
+    console.log(`[smoke] FAIL: not drawn with ${r.rive ? 'Rive' : "rigkit's SVG"}:`, JSON.stringify(bad));
     app.exit(1);
   };
 

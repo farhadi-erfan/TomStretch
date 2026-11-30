@@ -2,8 +2,8 @@
 //   drawings/<id>/drawing.json   title, description, strokes, canvas size
 //   drawings/<id>/drawing.png    what the note showed (sent to the planner)
 //   drawings/<id>/plan.json      the planner's interaction plan (normalized)
-//   drawings/<id>/asset.riv(+.json), asset.art.json   the built object
-//   cat.riv (+.json), cat-states.json   Tom with every drawing's moves
+//   drawings/<id>/asset.art.json   the built object (rigkit's animated SVG)
+//   cat.art.json, cat-states.json   Tom with every drawing's moves
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -48,7 +48,7 @@ class Store {
       try {
         const d = this.read(id, 'drawing.json');
         const plan = this.read(id, 'plan.json');
-        const ready = fs.existsSync(path.join(this.folder(id), 'asset.riv'));
+        const ready = fs.existsSync(path.join(this.folder(id), 'asset.art.json'));
         if (!d || !plan || !ready) continue;
         out.push({ id, title: d.title || plan.object.kind || 'Untitled', description: d.description || '', summary: plan.summary, created: d.created });
       } catch (e) {

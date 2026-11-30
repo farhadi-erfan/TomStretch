@@ -6,14 +6,14 @@
 //                      1. an AI (OpenAI, or Gemini) plans the interaction
 //                         (planner.js), with the drawing's image and strokes;
 //                      2. the drawing becomes a rig (asset.js);
-//                      3. rigkit builds and publishes the object's .riv and
-//                         Tom's .riv with the new moves (build-worker.js;
-//                         needs the Rive CLI signed in).
+//                      3. rigkit builds the object's animated SVG and a new
+//                         SVG of Tom with the new moves (build-worker.js; no
+//                         Rive, so nothing to publish or sign in to).
 //                    Then the cloud clears and Tom plays it out twice.
 //   A saved drawing -> Tom comes back with it and plays a few more times.
 //
-// Runs from source only for now: it needs rigkit (a dev dependency), the Rive
-// CLI and API keys in TomStretch/.env. (Later this can move to a server.)
+// Runs from source only for now: it needs rigkit (a dev dependency) and API
+// keys in TomStretch/.env. (Later this can move to a server.)
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -45,18 +45,10 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
 
   // Can it run here? -> null, or why not.
   function blocker(keys) {
-    if (app.isPackaged) return 'The playground runs from source for now (it builds Rive files with rigkit and the Rive CLI).';
+    if (app.isPackaged) return 'The playground runs from source for now (it builds its art with rigkit).';
     if (!fs.existsSync(path.join(ROOT, 'node_modules', 'rigkit'))) return 'rigkit is missing: run `npm install` in the TomStretch folder.';
     if (!keysLib.planner(keys)) return 'Add OPENAI_API_KEY or GEMINI_API_KEY to TomStretch/.env.';
     return null;
-  }
-
-  function riveStatus() {
-    try {
-      return require(path.join(ROOT, 'node_modules', 'rigkit')).rive.status();
-    } catch (e) {
-      return { ok: false, error: e.message };
-    }
   }
 
   // ---- the note window -----------------------------------------------------------
@@ -111,8 +103,6 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
     const keys = keysLib.load(app);
     const why = blocker(keys);
     if (why) return { ok: false, reason: why };
-    const rive = riveStatus();
-    if (!rive.ok) return { ok: false, reason: `Rive isn't ready: ${rive.error}. Run \`rive login\` yourself, then try again.` };
     if (!d || !Array.isArray(d.strokes) || !d.strokes.length) return { ok: false, reason: 'Draw something first.' };
     busy = true;
     const id = store.newId();
@@ -185,10 +175,8 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
         }
         fs.rmSync(tmp, { recursive: true, force: true });
         if (r.ok) return resolve(r);
-        log('playground', 'build output:', out.split('\n').filter((l) => /error|fail|allowance/i.test(l)).slice(-6).join(' | '));
-        // Rive's Free plan allows so many CLI publishes a month.
-        const allowance = out.split('\n').find((l) => /allowance used up/i.test(l));
-        reject(new Error(allowance ? `Rive's monthly publish allowance is used up (${allowance.replace(/\s*Upgrade:.*$/, '').trim()})` : r.error));
+        log('playground', 'build output:', out.split('\n').filter((l) => /error|fail/i.test(l)).slice(-6).join(' | '));
+        reject(new Error(r.error));
       });
     });
   }
@@ -207,16 +195,15 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
         object_states: plan.object_states.map((s) => ({ name: s.name, frames: s.frames, loop: s.loop })),
       },
       art: store.read(id, 'asset.art.json'),
-      riv: store.read(id, 'asset.riv', false),
     };
   }
 
-  // Tom's playground .riv and the states it adds, or null.
+  // Tom's art with the playground's moves, and the states it adds, or null.
   function catArt() {
-    const riv = path.join(store.root, 'cat.riv');
+    const art = path.join(store.root, 'cat.art.json');
     const states = path.join(store.root, 'cat-states.json');
-    if (!fs.existsSync(riv) || !fs.existsSync(states)) return null;
-    return { riv: fs.readFileSync(riv), states: JSON.parse(fs.readFileSync(states, 'utf8')) };
+    if (!fs.existsSync(art) || !fs.existsSync(states)) return null;
+    return { art: JSON.parse(fs.readFileSync(art, 'utf8')), states: JSON.parse(fs.readFileSync(states, 'utf8')) };
   }
 
   // ---- the menu's side -------------------------------------------------------------------
@@ -237,14 +224,11 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
     if (busy) return { ok: false, reason: 'Tom is busy.' };
     store.remove(id);
     onChange();
-    // Tom's .riv drops that drawing's moves (needs the Rive CLI; if it can't
-    // run, the extra moves just stay unused).
-    if (riveStatus().ok) {
-      busy = true;
-      build({ tomStates: store.tomStates() })
-        .catch((e) => log('playground', 'rebuild after delete failed:', e.message))
-        .finally(() => (busy = false));
-    }
+    // Tom's art drops that drawing's moves.
+    busy = true;
+    build({ tomStates: store.tomStates() })
+      .catch((e) => log('playground', 'rebuild after delete failed:', e.message))
+      .finally(() => (busy = false));
     return { ok: true };
   }
 
@@ -253,19 +237,10 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
     return { blocked: blocker(keys), planner: keysLib.planner(keys), busy };
   }
 
-  // The playground's Tom file replaces the shipped one once it exists.
-  function catRivFor(name) {
-    if (name !== 'cat.riv') return null;
-    const art = catArt();
-    return art ? art.riv : null;
-  }
+  // Tom's art with the playground's moves, for the overlay as it starts.
+  ipcMain.handle('playground-cat', () => catArt());
 
-  ipcMain.handle('playground-states', () => {
-    const art = catArt();
-    return art ? art.states : [];
-  });
-
-  return { openNote, list, play, remove, status, catRivFor, store };
+  return { openNote, list, play, remove, status, store };
 }
 
 module.exports = { create };

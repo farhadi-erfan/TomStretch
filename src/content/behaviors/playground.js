@@ -7,17 +7,56 @@
 //   PLAYGROUND_READY  {plan, art, riv, cat, repeat}   the cloud clears and he plays
 //   PLAYGROUND_FAILED {error}     the cloud clears and he gives up
 //   PLAYGROUND_PLAY   {plan, art, riv, repeat}       a saved drawing: he comes back with it
-// The object is a rigkit puppet (its own .riv); Tom plays his new moves from
-// his rebuilt .riv, swapped in under the cloud (where Rive's free-plan splash
-// can't be seen either).
+// The object is a rigkit puppet (its animated SVG); Tom plays his new moves
+// from his rebuilt SVG art, swapped in under the cloud.
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
+
+  // Extra states for Tom (the playground's moves): [{name, view, mouth}].
+  function addStates(list) {
+    for (const st of list || []) DP.STATES[st.name] = { view: st.view, mouth: st.mouth };
+    if (DP.RIVE_STATE_IDS) DP.RIVE_STATE_IDS = Object.keys(DP.STATES);
+  }
+
+  // Before the stage is made: Tom's art with every drawing's moves, if any.
+  DP.loadPlaygroundCat = async function () {
+    const bridge = g.deskpetBridge;
+    if (!bridge || !bridge.playgroundCat || !DP.characters.cat) return;
+    try {
+      const r = await bridge.playgroundCat();
+      if (!r) return;
+      addStates(r.states);
+      DP.characters.cat.art = r.art;
+      DP.characters.cat.css = r.art.css;
+    } catch (e) {
+      console.warn('[DeskPet] playground art not loaded:', e && e.message);
+    }
+  };
+
+  // Swap Tom's art for a new build in place (same spot, state, heading, gaze).
+  function swapCatArt(world, cat, art, states) {
+    addStates(states);
+    const def = cat.def;
+    def.art = art;
+    def.css = art.css;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(art.css);
+    world.stage.root.adoptedStyleSheets = [...world.stage.root.adoptedStyleSheets, sheet];
+    if (cat.renderer && cat.renderer.destroy) cat.renderer.destroy();
+    cat.renderer = new DP.SvgRigRenderer(def);
+    cat.renderer.mount(cat.el);
+    const state = cat.state;
+    cat.state = null;
+    cat.setScale(cat.scale);
+    cat.setState(state || 'idle');
+    cat.face(cat.dir);
+    cat.gaze(0, 0);
+  }
 
   // Over visits and scares, under a break. Later steps outrank earlier ones,
   // so each can take over from the last (watching -> making, or cancelling).
   const PRIORITY = { watch: 2.5, make: 2.6, replay: 2.6 };
   const PX_PER_UNIT = 96 / 120; // Tom's box: 120 rig units -> 96 px at size 1
-  const SPLASH_MS = 3000; // Rive's free-plan splash on each newly loaded file
   const frameMs = (frames) => Math.round((frames / 60) * 1000);
 
   class Playground {
@@ -146,11 +185,10 @@
           this.phase = null;
           return loco.exit(s, cat, cat.x < this.vw / 2 ? -1 : 1);
         }
-        // Tom's new moves (his rebuilt .riv) and the object, loaded under the cloud.
-        if (msg.cat) DP.swapRiveArt(cat, msg.cat.riv, msg.cat.states);
+        // Tom's new moves and the object, swapped in under the cloud.
+        if (msg.cat) swapCatArt(this.w, cat, msg.cat.art, msg.cat.states);
         const obj = this.makeObject(msg, mid + side * cat.w * 0.5);
-        await this.ready(s, obj);
-        await s.wait(SPLASH_MS);
+        await s.wait(Math.max(0, 2200 - (Date.now() - started))); // let the cloud have its moment
         this.clearDust(cloud);
         img.remove();
         cat.setPos(mid - side * cat.w * 0.6, 0);
@@ -189,22 +227,8 @@
       el.className = 'dp-pg-object dp-hidden';
       Object.assign(el.style, { width: w + 'px', height: h + 'px' });
       this.root.appendChild(el);
-      const bytes = msg.riv;
-      const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-      let loaded;
-      const whenLoaded = new Promise((r) => (loaded = r));
-      const strict = !!(g.deskpetBridge && g.deskpetBridge.strictArt);
-      const puppet = g.rigkit.puppet(el, msg.art, {
-        riv: buffer,
-        rive: g.rive,
-        strict,
-        styleRoot: this.w.stage.root,
-        onLoad: () => loaded(true),
-        onError: (e) => {
-          console.error('[DeskPet] playground object did not load:', e && e.message);
-          loaded(false);
-        },
-      });
+      // rigkit's animated SVG; its CSS goes into the stage's shadow root.
+      const puppet = g.rigkit.puppet(el, msg.art, { styleRoot: this.w.stage.root, fallback: true });
       const obj = {
         el,
         puppet,
@@ -213,7 +237,6 @@
         x,
         y: 0,
         rot: 0,
-        loaded: whenLoaded,
         states: Object.fromEntries(msg.plan.object_states.map((st) => [st.name, st])),
         place: (nx, ny, rot) => {
           obj.x = nx;
@@ -230,11 +253,6 @@
       obj.place(x, 0, 0);
       puppet.setState('idle');
       return obj;
-    }
-
-    async ready(s, obj) {
-      await Promise.race([obj.loaded, new Promise((r) => setTimeout(r, 8000))]);
-      s.check();
     }
 
     // ---- playing it out --------------------------------------------------------------
@@ -359,13 +377,11 @@
         const side = Math.random() < 0.5 ? -1 : 1;
         const x = this.vw * (0.35 + Math.random() * 0.3);
         const obj = this.makeObject(msg, x);
-        const shownAt = Date.now() + SPLASH_MS; // after Rive's splash
         if (cat.hidden) loco.enter(cat, side);
         await loco.walk(s, cat, x - side * (obj.w / 2 + cat.w * 0.9), { state: 'run' });
         cat.face(-side);
         cat.setState('look');
-        await this.ready(s, obj);
-        await s.wait(Math.max(0, shownAt - Date.now()));
+        await s.wait(300);
         this.w.stage.burst(obj.x, this.vh - obj.h / 2);
         obj.show();
         cat.setState('startled');

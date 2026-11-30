@@ -195,10 +195,7 @@ let playground = null;
 ipcMain.handle('message', (e, msg) => (msg && handlers[msg.type] ? handlers[msg.type](msg) : null));
 // Character art files (assets/rive/*.riv). Only that folder, only by file name.
 ipcMain.handle('read-asset', (e, name) => {
-  if (getSettings().simpleArt) return null; // the renderer then uses the SVG characters
-  // Tom with the playground's moves, once there are any.
-  const pg = playground && playground.catRivFor(path.basename(String(name)));
-  if (pg) return pg;
+  if (!getSettings().riveArt) return null; // the default: rigkit's animated SVG
   try {
     return fs.readFileSync(path.join(__dirname, '..', 'assets', 'rive', path.basename(String(name))));
   } catch (err) {
@@ -539,11 +536,11 @@ function buildTrayMenu() {
       { type: 'separator' },
       { label: 'Climb on things inside windows', type: 'checkbox', checked: s.visionTerrain, click: (item) => saveSettings({ visionTerrain: item.checked }) },
       {
-        label: 'Simple art (if a pet is invisible)',
+        label: 'Rive art (experimental)',
         type: 'checkbox',
-        checked: s.simpleArt,
+        checked: s.riveArt,
         click: (item) => {
-          saveSettings({ simpleArt: item.checked });
+          saveSettings({ riveArt: item.checked });
           if (overlay) overlay.webContents.reload();
         },
       },

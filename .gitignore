@@ -7,3 +7,4 @@ __pycache__/
 
 # rigkit build copies (the app loads assets/rive/*.riv)
 rive/*.riv
+rive/*.riv.json

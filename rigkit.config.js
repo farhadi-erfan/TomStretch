@@ -6,6 +6,7 @@
 //                     src/content/characters/<name>.rigkit.js (the SVG fallback)
 //   npm run rive:no-publish  ->  the same without the .riv: the app's Rive art is
 //                     then out of date, so only for when you can't sign in yet
+//   npm run rive:check  ->  fails if any .riv is missing or behind its drawing
 'use strict';
 const biped = require('rigkit/presets/biped');
 

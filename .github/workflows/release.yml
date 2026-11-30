@@ -1,10 +1,14 @@
-# Builds the desktop app for macOS and Windows when a version tag is pushed
-# (git tag v0.1.0 && git push origin v0.1.0) and attaches the installers to a
-# GitHub release for that tag.
+# Builds the desktop app for macOS and Windows and publishes a GitHub release
+# with the installers, when either:
+#   - main gets a package.json version that has no release yet (bump the
+#     version in a PR; merging it releases v<version>), or
+#   - a version tag is pushed (git tag v0.1.0 && git push origin v0.1.0).
+# The CI checks (ci.yml) run first: no installers from stale Rive art.
 name: Release
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -12,12 +16,37 @@ permissions:
   contents: write
 
 jobs:
+  # Which version to release, if any: the pushed tag, or on main the
+  # package.json version when it has no release yet.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="v$(node -p "require('./package.json').version")"
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "$tag is already released; nothing to do"
+              tag=""
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   # The same checks as CI (ci.yml): no installers from stale Rive art.
   check:
+    needs: version
+    if: needs.version.outputs.tag != ''
     uses: ./.github/workflows/ci.yml
 
   build:
-    needs: check
+    needs: [version, check]
     strategy:
       fail-fast: false
       matrix:
@@ -47,19 +76,24 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: [version, build]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: installers
           merge-multiple: true
+      # Notes: the standard line, then release-notes/<tag>.md if there is one.
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" installers/* \
+          echo "Installers for macOS (Apple silicon and Intel) and Windows. They are unsigned: see the README's Installation section for the one-time step to open them." > notes.md
+          if [ -f "release-notes/$TAG.md" ]; then echo >> notes.md; cat "release-notes/$TAG.md" >> notes.md; fi
+          gh release create "$TAG" installers/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "TomStretch $GITHUB_REF_NAME" \
-            --notes "Installers for macOS (Apple silicon and Intel) and Windows. They are unsigned: see the README's Installation section for the one-time step to open them."
+            --target "$GITHUB_SHA" \
+            --title "TomStretch $TAG" \
+            --notes-file notes.md

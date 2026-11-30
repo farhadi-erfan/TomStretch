@@ -33,6 +33,8 @@
         "src/content/world/terrain.js",
         "src/content/world/dom-terrain.js",
         "src/content/world/locomotion.js",
+        "src/vendor/rigkit-behavior.js",
+        "src/content/behaviors/pair.rigkit.js",
         "src/content/behaviors/director.js",
         "src/content/behaviors/behaviors.js",
         "src/content/break/break-sequence.js",

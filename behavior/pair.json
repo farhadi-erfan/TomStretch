@@ -1,0 +1,207 @@
+{
+  "rigkit-behavior": 1,
+  "actors": ["cat", "mouse"],
+  "start": "offstage",
+  "vars": { "visits": 0 },
+  "nodes": {
+    "offstage": { "priority": 0, "steps": [] },
+
+    "visit": { "priority": 1, "group": "visit", "steps": [] },
+    "pick": { "priority": 1, "group": "visit", "steps": [] },
+    "roam": { "priority": 1, "group": "visit", "steps": [] },
+
+    "hello": { "priority": 1, "group": "hello", "steps": [
+      { "do": "set", "var": "visits", "add": 1 },
+      { "do": "action", "action": "begin", "args": { "from": "far", "speed": 560, "gag": true } },
+      { "do": "action", "action": "enter", "actor": "cat" },
+      { "do": "action", "action": "sfx", "args": { "sound": "chime" } },
+      { "do": "action", "action": "approach", "actor": "cat", "as": "there" },
+      { "do": "action", "action": "face", "actor": "cat", "args": { "toward": "pointer" } },
+      { "do": "state", "actor": "cat", "state": "crouch" },
+      { "do": "wait", "ms": 380 },
+      { "do": "state", "actor": "cat", "state": "pounce" },
+      { "do": "action", "action": "sfx", "args": { "sound": "boing" } }
+    ] },
+    "hello-hug": { "priority": 1, "group": "hello", "steps": [
+      { "do": "action", "action": "leap", "actor": "cat", "args": { "at": "grip" } },
+      { "do": "action", "action": "hold", "args": { "on": true } },
+      { "do": "state", "actor": "cat", "state": "grab" },
+      { "do": "action", "action": "say", "actor": "cat", "args": { "text": "Hi!", "ms": 1600 } },
+      { "do": "wait", "ms": 2200 },
+      { "do": "action", "action": "hold", "args": { "on": false } },
+      { "do": "action", "action": "fall", "actor": "cat" },
+      { "do": "state", "actor": "cat", "state": "cheer" },
+      { "do": "wait", "ms": 900 },
+      { "do": "action", "action": "exit", "actor": "cat", "args": { "way": "fromPointer", "pace": 0.8 } }
+    ] },
+    "hello-miss": { "priority": 1, "group": "hello", "steps": [
+      { "do": "action", "action": "leap", "actor": "cat", "args": { "at": "hop" } },
+      { "do": "action", "action": "fall", "actor": "cat" },
+      { "do": "action", "action": "face", "actor": "cat", "args": { "toward": "pointer" } },
+      { "do": "state", "actor": "cat", "state": "look" },
+      { "do": "action", "action": "say", "actor": "cat", "args": { "text": "Hi!", "ms": 1600 } },
+      { "do": "wait", "ms": 1800 },
+      { "do": "action", "action": "exit", "actor": "cat", "args": { "way": "fromPointer", "pace": 0.8 } }
+    ] },
+
+    "chase": { "priority": 1, "group": "chase", "steps": [
+      { "do": "set", "var": "visits", "add": 1 },
+      { "do": "action", "action": "begin", "args": { "from": "random", "speed": 560 } },
+      { "do": "action", "action": "enter", "actor": "mouse" },
+      { "do": "action", "action": "enter", "actor": "cat", "args": { "behind": 240 } },
+      { "do": "action", "action": "sfx", "args": { "sound": "squeak" } },
+      { "do": "action", "action": "chaseRun" },
+      { "do": "action", "action": "face", "actor": "mouse", "args": { "toward": "back" } },
+      { "do": "state", "actor": "mouse", "state": "taunt" },
+      { "do": "state", "actor": "cat", "state": "land" },
+      { "do": "wait", "ms": 900 },
+      { "do": "action", "action": "exit", "actor": "mouse", "args": { "way": "ahead", "pace": 1.25 }, "wait": false },
+      { "do": "wait", "ms": 120 },
+      { "do": "action", "action": "leap", "actor": "cat", "args": { "at": "mouse" } },
+      { "do": "state", "actor": "cat", "state": "confused" },
+      { "do": "wait", "ms": 900 },
+      { "do": "join" },
+      { "do": "action", "action": "exit", "actor": "cat", "args": { "way": "ahead" } }
+    ] },
+
+    "wrong-mouse": { "priority": 1, "group": "wrong mouse", "steps": [
+      { "do": "set", "var": "visits", "add": 1 },
+      { "do": "action", "action": "begin", "args": { "from": "far", "speed": 520, "gag": true } },
+      { "do": "action", "action": "enter", "actor": "mouse" },
+      { "do": "action", "action": "enter", "actor": "cat", "args": { "behind": 250 } },
+      { "do": "action", "action": "sfx", "args": { "sound": "squeak" } },
+      { "do": "action", "action": "approach", "actor": "cat", "args": { "delay": 600, "pace": 0.9 }, "wait": false },
+      { "do": "action", "action": "approach", "actor": "mouse", "as": "there" }
+    ] },
+    "wrong-mouse-bonk": { "priority": 1, "group": "wrong mouse", "steps": [
+      { "do": "action", "action": "face", "actor": "mouse", "args": { "toward": "pointer" } },
+      { "do": "state", "actor": "mouse", "state": "crouch" },
+      { "do": "wait", "ms": 260 },
+      { "do": "state", "actor": "mouse", "state": "pounce" },
+      { "do": "action", "action": "sfx", "args": { "sound": "boing" } },
+      { "do": "action", "action": "leap", "actor": "mouse", "args": { "at": "pointer" } },
+      { "do": "action", "action": "burst" },
+      { "do": "action", "action": "sfx", "args": { "sound": "pop" } },
+      { "do": "action", "action": "gaze", "actor": "mouse", "args": { "x": 0, "y": 0, "lock": true } },
+      { "do": "state", "actor": "mouse", "state": "hang" },
+      { "do": "wait", "ms": 600 },
+      { "do": "action", "action": "gaze", "actor": "mouse", "args": { "lock": false } },
+      { "do": "action", "action": "scurry", "actor": "mouse", "args": { "pace": 1.2 }, "wait": false },
+      { "do": "action", "action": "arrive", "actor": "cat" },
+      { "do": "action", "action": "approach", "actor": "cat" },
+      { "do": "action", "action": "face", "actor": "cat", "args": { "toward": "pointer" } },
+      { "do": "state", "actor": "cat", "state": "crouch" },
+      { "do": "wait", "ms": 420 },
+      { "do": "state", "actor": "cat", "state": "pounce" },
+      { "do": "action", "action": "sfx", "args": { "sound": "boing" } },
+      { "do": "action", "action": "leap", "actor": "cat", "args": { "at": "grip" } },
+      { "do": "action", "action": "hold", "args": { "on": true } },
+      { "do": "state", "actor": "cat", "state": "grab" },
+      { "do": "wait", "ms": 2000 },
+      { "do": "state", "actor": "cat", "state": "confused" },
+      { "do": "action", "action": "say", "actor": "cat", "args": { "text": "?", "ms": 1100 } },
+      { "do": "wait", "ms": 1400 },
+      { "do": "action", "action": "hold", "args": { "on": false } },
+      { "do": "action", "action": "fall", "actor": "cat" },
+      { "do": "state", "actor": "cat", "state": "embarrassed" },
+      { "do": "action", "action": "say", "actor": "cat", "args": { "text": "Oops.", "ms": 1800 } },
+      { "do": "wait", "ms": 2000 },
+      { "do": "join" },
+      { "do": "action", "action": "exit", "actor": "cat", "args": { "way": "ahead" } }
+    ] },
+    "wrong-mouse-give-up": { "priority": 1, "group": "wrong mouse", "steps": [
+      { "do": "action", "action": "face", "actor": "mouse", "args": { "toward": "pointer" } },
+      { "do": "state", "actor": "mouse", "state": "look" },
+      { "do": "action", "action": "arrive", "actor": "cat" },
+      { "do": "state", "actor": "cat", "state": "confused" },
+      { "do": "wait", "ms": 1600 },
+      { "do": "action", "action": "leaveStage", "args": { "way": "ahead" } }
+    ] },
+
+    "nap": { "priority": 1, "group": "nap", "steps": [
+      { "do": "set", "var": "visits", "add": 1 },
+      { "do": "action", "action": "begin", "args": { "from": "random", "speed": 480 } },
+      { "do": "action", "action": "enter", "actor": "cat" },
+      { "do": "action", "action": "toNapSpot", "actor": "cat", "as": "there" }
+    ] },
+    "nap-sleep": { "priority": 1, "group": "nap", "steps": [
+      { "do": "state", "actor": "cat", "state": "look" },
+      { "do": "wait", "ms": 1000 },
+      { "do": "state", "actor": "cat", "state": "sleep" },
+      { "do": "action", "action": "perch", "actor": "cat", "args": { "on": true } }
+    ] },
+    "nap-wake": { "priority": 1, "group": "nap", "steps": [
+      { "do": "action", "action": "perch", "actor": "cat", "args": { "on": false } },
+      { "do": "state", "actor": "cat", "state": "ex-overhead" },
+      { "do": "wait", "ms": 2200 },
+      { "do": "action", "action": "exit", "actor": "cat" }
+    ] },
+    "nap-fall": { "priority": 1, "group": "nap", "steps": [
+      { "do": "action", "action": "airFall", "actor": "cat" },
+      { "do": "wait", "ms": 500 },
+      { "do": "action", "action": "exit", "actor": "cat" }
+    ] },
+
+    "welcome": { "priority": 1.5, "group": "welcome", "steps": [
+      { "do": "action", "action": "comeIn", "actor": "cat" },
+      { "do": "state", "actor": "cat", "state": "wave" },
+      { "do": "action", "action": "say", "actor": "cat", "args": { "text": "Hi!", "ms": 1800 } },
+      { "do": "action", "action": "sfx", "args": { "sound": "chime" } },
+      { "do": "wait", "ms": 2600 },
+      { "do": "action", "action": "leaveStage" }
+    ] },
+
+    "scared": { "priority": 2, "group": "scared", "steps": [
+      { "do": "action", "action": "freeze" },
+      { "do": "action", "action": "face", "actor": "cat", "args": { "toward": "pointer" } },
+      { "do": "action", "action": "face", "actor": "mouse", "args": { "toward": "pointer" } },
+      { "do": "state", "actor": "cat", "state": "startled" },
+      { "do": "state", "actor": "mouse", "state": "startled" },
+      { "do": "action", "action": "sfx", "args": { "sound": "squeak" } },
+      { "do": "wait", "ms": 560 },
+      { "do": "state", "actor": "cat", "state": "scared" },
+      { "do": "state", "actor": "mouse", "state": "scared" },
+      { "do": "wait", "ms": 1300 },
+      { "do": "together", "branches": [
+        [{ "do": "action", "action": "exit", "actor": "cat", "args": { "way": "fromPointer", "speed": 900 } }],
+        [{ "do": "action", "action": "exit", "actor": "mouse", "args": { "way": "fromPointer", "speed": 900 } }]
+      ] }
+    ] }
+  },
+  "edges": [
+    { "from": "offstage", "to": "visit", "on": "event", "event": "visit-time" },
+
+    { "from": "visit", "to": "hello", "on": "done", "when": [{ "var": "visits", "op": "==", "value": 0 }, { "var": "helloReady", "op": "==", "value": true }] },
+    { "from": "visit", "to": "pick", "on": "done" },
+    { "from": "pick", "to": "wrong-mouse", "on": "done", "when": [{ "var": "visits", "op": "==", "value": 0 }, { "var": "gagReady", "op": "==", "value": true }] },
+    { "from": "pick", "to": "roam", "on": "done" },
+    { "from": "roam", "to": "chase", "on": "done", "weight": 1, "when": [{ "var": "visits", "op": ">=", "value": 0 }] },
+    { "from": "roam", "to": "nap", "on": "done", "weight": 2, "when": [{ "var": "napSpot", "op": "==", "value": true }] },
+    { "from": "roam", "to": "wrong-mouse", "on": "done", "weight": 3, "when": [{ "var": "gagReady", "op": "==", "value": true }] },
+
+    { "from": "hello", "to": "hello-hug", "on": "done", "when": [{ "var": "there", "op": "==", "value": true }] },
+    { "from": "hello", "to": "hello-miss", "on": "done" },
+    { "from": "hello-hug", "to": "offstage", "on": "done" },
+    { "from": "hello-miss", "to": "offstage", "on": "done" },
+
+    { "from": "chase", "to": "offstage", "on": "done" },
+
+    { "from": "wrong-mouse", "to": "wrong-mouse-bonk", "on": "done", "when": [{ "var": "there", "op": "==", "value": true }] },
+    { "from": "wrong-mouse", "to": "wrong-mouse-give-up", "on": "done" },
+    { "from": "wrong-mouse-bonk", "to": "offstage", "on": "done" },
+    { "from": "wrong-mouse-give-up", "to": "offstage", "on": "done" },
+
+    { "from": "nap", "to": "nap-sleep", "on": "done", "when": [{ "var": "there", "op": "==", "value": true }] },
+    { "from": "nap", "to": "chase", "on": "done" },
+    { "from": "nap-sleep", "to": "nap-wake", "on": "timer", "ms": [40000, 80000] },
+    { "from": "nap-sleep", "to": "nap-fall", "on": "event", "event": "perch-lost" },
+    { "from": "nap-wake", "to": "offstage", "on": "done" },
+    { "from": "nap-fall", "to": "offstage", "on": "done" },
+
+    { "from": "*", "to": "welcome", "on": "event", "event": "return" },
+    { "from": "welcome", "to": "offstage", "on": "done" },
+
+    { "from": "*", "to": "scared", "on": "event", "event": "shake", "when": [{ "var": "onStage", "op": "==", "value": true }] },
+    { "from": "scared", "to": "offstage", "on": "done" }
+  ]
+}

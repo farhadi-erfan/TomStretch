@@ -27,5 +27,49 @@ module.exports = {
     { rig: 'characters/mouse/mouse.rig.json', artboard: 'Mouse', options: { look: 1.8, headLimit: 80, simpleArms: true }, art: 'src/content/characters/mouse.rigkit.js', riv: 'assets/rive/mouse.riv' },
   ],
   out: 'art',
-  runtime: 'src/vendor/rigkit.js', // rigkit's browser runtime, copied here by every build
+  runtime: 'src/vendor/rigkit.js', // rigkit's browser runtime (and rigkit-behavior.js beside it), copied here by every build
+
+  // What the pair do when they drop by: behavior/pair.json, a state machine the
+  // studio's Behavior tab edits (npm run studio). src/content/behaviors/behaviors.js
+  // runs it and supplies these actions. The break and the playground are still
+  // scripted in code (break-sequence.js, playground.js).
+  behavior: {
+    files: ['behavior/pair.json'],
+    out: 'src/content/behaviors/pair.rigkit.js',
+    actions: {
+      begin: { params: { from: { type: 'enum', values: ['random', 'far'], required: true }, speed: { type: 'number', min: 100, max: 2000 }, gag: 'boolean' }, doc: 'start a scene: pick the side they come in from (far = away from the pointer) and the scene speed (px/s, more on wide screens); gag starts the pointer-gag cooldown' },
+      enter: { actor: true, params: { behind: { type: 'number', min: 0, max: 600 } }, doc: "step on from the scene's side, behind px further back" },
+      exit: { actor: true, params: { way: { type: 'enum', values: ['ahead', 'back', 'nearest', 'fromPointer'] }, pace: { type: 'number', min: 0.2, max: 3 }, speed: { type: 'number', min: 100, max: 2000 } }, doc: "get down and run off a side (ahead = the scene's direction); pace × scene speed, or speed in px/s" },
+      leaveStage: { params: { way: { type: 'enum', values: ['ahead', 'back', 'nearest'] } }, doc: 'everyone on stage walks off' },
+      comeIn: { actor: true, doc: 'run in from a side if off stage, else stop where it is' },
+      freeze: { doc: 'everyone on stage stops moving' },
+      face: { actor: true, params: { toward: { type: 'enum', values: ['pointer', 'ahead', 'back'], required: true } }, doc: 'turn toward the pointer, or along the scene' },
+      gaze: { actor: true, params: { x: { type: 'number', min: -1, max: 1 }, y: { type: 'number', min: -1, max: 1 }, lock: 'boolean' }, doc: 'look somewhere; lock keeps the eyes there' },
+      say: { actor: true, params: { text: { type: 'string', required: true }, ms: { type: 'number', min: 200, max: 10000 } }, doc: 'a speech bubble' },
+      sfx: { params: { sound: { type: 'enum', values: ['squeak', 'boing', 'pop', 'chime'], required: true } }, doc: 'play a sound' },
+      chaseRun: { doc: 'the mouse runs ahead with the cat on its tail, along the floor or up onto a window top or ledge, until they stop' },
+      approach: { actor: true, params: { delay: { type: 'number', min: 0, max: 5000 }, pace: { type: 'number', min: 0.2, max: 3 } }, doc: "make its way to somewhere it can leap at the pointer from (up edges, over things); true if it got there" },
+      arrive: { actor: true, doc: "wait for this actor's approach (one that ran on) to finish; its result" },
+      leap: { actor: true, params: { at: { type: 'enum', values: ['pointer', 'grip', 'mouse', 'hop'], required: true } }, doc: "leap: into the pointer, up to grab it (grip), onto the mouse, or a hopeful hop that falls short" },
+      burst: { doc: 'a little burst where the pointer is' },
+      hold: { params: { on: { type: 'boolean', required: true } }, doc: 'the cat hangs on to the pointer and follows it' },
+      fall: { actor: true, doc: 'drop to whatever is underneath' },
+      scurry: { actor: true, params: { pace: { type: 'number', min: 0.2, max: 3 } }, doc: 'drop down and run off ahead' },
+      toNapSpot: { actor: true, doc: 'climb up to a ledge or window top to nap on; true if it got there' },
+      perch: { actor: true, params: { on: { type: 'boolean', required: true } }, doc: 'ride along with the surface it is on (or stop)' },
+      airFall: { actor: true, doc: 'the surface left: hang in the air, look around, look down, wave, fall' },
+    },
+    events: {
+      'visit-time': 'time for a drop-in visit (the "Drop by" setting paces it)',
+      shake: 'the user shook the pointer',
+      return: 'the user came back after being away',
+      'perch-lost': 'the surface a perched character was on moved away',
+    },
+    vars: {
+      helloReady: 'boolean', // the first visit can open with the hello (pointer gag on, pointer seen)
+      gagReady: 'boolean', // the pointer gag is on, the pointer is reachable, and it is a minute since the last one
+      napSpot: 'boolean', // there is a ledge worth napping on
+      onStage: 'boolean', // someone is on stage
+    },
+  },
 };

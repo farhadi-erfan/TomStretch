@@ -4,6 +4,11 @@
   const { settings, exercises } = DeskPet;
   const $ = (id) => document.getElementById(id);
   if (window.deskpetBridge) document.body.classList.add('desktop');
+  // The desktop app's menu-bar panel: Escape closes it.
+  if (new URLSearchParams(location.search).has('panel')) {
+    document.body.classList.add('panel');
+    addEventListener('keydown', (e) => e.key === 'Escape' && window.close());
+  }
   let s = await settings.load();
 
   const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => null);
@@ -26,7 +31,9 @@
     box.addEventListener('change', () => save({ exercises: { ...s.exercises, [ex.id]: box.checked } }));
   }
 
-  const CHECKS = ['enabled', 'restoreAfterBreak', 'cursorGag', 'buttonReactions', 'visionTerrain'];
+  for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', () => r.checked && save({ mode: r.value }));
+
+  const CHECKS = ['restoreAfterBreak', 'cursorGag', 'buttonReactions', 'visionTerrain'];
   const NUMBERS = ['intervalMinutes', 'snoozeMinutes', 'volume', 'opacity', 'size', 'visionHz', 'visitMinutes'];
 
   for (const id of CHECKS) $(id).addEventListener('change', () => save({ [id]: $(id).checked }));
@@ -47,7 +54,7 @@
     const res = await send({ type: 'TRIGGER_BREAK_NOW' });
     if (res && res.ok) window.close();
     else $('status').textContent = res && res.reason === 'disabled'
-      ? 'Turn the companion on first.'
+      ? 'Wake them up first: pick Remind me or Hang around.'
       : window.deskpetBridge ? "Couldn't start a break." : "The pets can't appear on this page — the break will start on your next tab.";
   });
   $('snooze').addEventListener('click', async () => {
@@ -65,13 +72,16 @@
   async function renderStatus() {
     const paused = s.pausedUntil > Date.now();
     $('resume').hidden = !paused;
-    if (!s.enabled) return ($('status').textContent = 'Companion is off.');
+    if (s.mode === 'sleep') return ($('status').textContent = 'Sleeping: no pets, no reminders.');
+    if (s.mode === 'roam') return ($('status').textContent = 'Hanging around: no break reminders. They drop by now and then.');
     if (paused) return ($('status').textContent = `Breaks paused until ${clock(s.pausedUntil)}.`);
     const res = await send({ type: 'GET_STATUS' });
     $('status').textContent = res && res.nextBreakAt ? `Next break around ${clock(res.nextBreakAt)}.` : 'No break scheduled.';
   }
 
   function render() {
+    for (const r of document.querySelectorAll('input[name="mode"]')) r.checked = r.value === s.mode;
+    for (const el of document.querySelectorAll('.remind-only')) el.hidden = s.mode !== 'remind';
     for (const id of CHECKS) $(id).checked = !!s[id];
     for (const id of NUMBERS) $(id).value = s[id];
     $('visionHz').disabled = !s.visionTerrain;

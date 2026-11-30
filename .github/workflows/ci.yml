@@ -36,11 +36,11 @@ jobs:
       - name: Art is up to date (rigkit check)
         run: npm run art:check
 
-      - name: The app ships what rigkit built
+      # rigkit check covers the SVG art and runtime copies; the .riv files are
+      # only rebuilt by rive:export, so compare those here.
+      - name: The app ships the Rive files rigkit built
         run: |
           for name in cat mouse; do
             cmp "art/$name.riv" "assets/rive/$name.riv"
             cmp "art/$name.riv.json" "assets/rive/$name.riv.json"
-            cmp "art/$name.rigkit.js" "src/content/characters/$name.rigkit.js"
           done
-          cmp node_modules/rigkit/js/runtime/rigkit.js src/vendor/rigkit.js

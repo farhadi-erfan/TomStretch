@@ -21,6 +21,7 @@ characters/<char>/draw.py ─► <char>.rig.json ─► npm run art (rigkit buil
 - **States:** `src/content/animation/states.js` is the source of truth. `rigkit.config.js` hands it to rigkit, so a state's Rive number is its position there. New states go at the end, and need a pose in rigkit's biped preset (the config refuses to build otherwise).
 - **Poses:** rigkit's biped preset drives both the Rive file and the animated SVG, so they can't drift apart. Change a pose in rigkit (and bump the pin), or override `poses` in `rigkit.config.js`.
 - **SVG runtime:** `npm run art` also copies rigkit's runtime to `src/vendor/rigkit.js`. `SvgRigRenderer` (`src/content/animation/character.js`) drives it; the art's CSS goes in through the stage's adopted stylesheet (`def.css`), never a `<style>` element, because of page CSPs.
+- **Studio edits:** `npm run studio` (rigkit's editor). Changes made there are saved under `characters/<name>/edits/` (parts.json and part SVGs, expressions.json, inputs.json) and `npm run art` builds them into the app's art, so commit them with the rebuilt art. `npm run art:check` fails if the copies in `src/` are stale.
 
 ## TomStretch specifics
 

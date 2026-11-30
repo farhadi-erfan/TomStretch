@@ -23,8 +23,9 @@ module.exports = {
   margin: { x: 40, top: 30 },
   blendMs: 110,
   characters: [
-    { rig: 'characters/cat/cat.rig.json', artboard: 'Cat', options: { look: 2.6, headLimit: 110 }, riv: 'assets/rive/cat.riv' },
-    { rig: 'characters/mouse/mouse.rig.json', artboard: 'Mouse', options: { look: 1.8, headLimit: 80, simpleArms: true }, riv: 'assets/rive/mouse.riv' },
+    { rig: 'characters/cat/cat.rig.json', artboard: 'Cat', options: { look: 2.6, headLimit: 110 }, art: 'src/content/characters/cat.rigkit.js', riv: 'assets/rive/cat.riv' },
+    { rig: 'characters/mouse/mouse.rig.json', artboard: 'Mouse', options: { look: 1.8, headLimit: 80, simpleArms: true }, art: 'src/content/characters/mouse.rigkit.js', riv: 'assets/rive/mouse.riv' },
   ],
   out: 'art',
+  runtime: 'src/vendor/rigkit.js', // rigkit's browser runtime, copied here by every build
 };

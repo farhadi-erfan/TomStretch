@@ -50,6 +50,7 @@
         }
       ],
       "category": "public.app-category.healthcare-fitness",
+      "icon": "build/icon.icns",
       "identity": null,
       "extendInfo": {
         "LSUIElement": true,
@@ -57,6 +58,7 @@
       }
     },
     "win": {
+      "icon": "build/icon.png",
       "target": [
         {
           "target": "nsis",

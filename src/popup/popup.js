@@ -4,6 +4,11 @@
   const { settings, exercises } = DeskPet;
   const $ = (id) => document.getElementById(id);
   if (window.deskpetBridge) document.body.classList.add('desktop');
+  // The desktop app's menu-bar panel: Escape closes it.
+  if (new URLSearchParams(location.search).has('panel')) {
+    document.body.classList.add('panel');
+    addEventListener('keydown', (e) => e.key === 'Escape' && window.close());
+  }
   let s = await settings.load();
 
   const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => null);

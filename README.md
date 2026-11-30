@@ -4,7 +4,7 @@ An animated cat and mouse who drop in on your screen. They are not there all the
 
 The cat ("Biscuit") is a hand-drawn blue-grey tabby with one bent ear, and the mouse ("Pip") a sand-coloured mouse with an olive scarf. The desktop app draws them with Rive. An animated SVG of the same art and poses is the fallback: the Chrome extension uses it, as does the desktop app's "Simple art" setting or a Rive file that fails to load in a released app. Both are built with [rigkit](https://github.com/farhadi-erfan/rigkit). Names live in `displayName` in `src/content/characters/*.js`.
 
-Three modes, at the top of settings and in the menu-bar item:
+Three modes, at the top of the settings panel (click the menu-bar icon) and in its right-click menu:
 
 | Mode | What happens |
 | --- | --- |
@@ -21,7 +21,7 @@ It ships in two forms that share the same pet code:
 
 | Scene | What happens |
 | --- | --- |
-| Wrong mouse | They run in mid-chase and make their way to your pointer over whatever is on screen: along ledges, up the edges of windows and panels, hopping over things in the way (or turning back when they can't). The mouse leaps at the pointer, bonks into it and drops away; the cat, a beat behind, grabs the pointer instead and clings to it wherever you move it, then realises, lets go and holds up "Oops." If there is truly no way up, they look at it and give up. Test it from the menu-bar item **Reach for the pointer**. |
+| Wrong mouse | They run in mid-chase and make their way to your pointer over whatever is on screen: along ledges, up the edges of windows and panels, hopping over things in the way (or turning back when they can't). The mouse leaps at the pointer, bonks into it and drops away; the cat, a beat behind, grabs the pointer instead and clings to it wherever you move it, then realises, lets go and holds up "Oops." If there is truly no way up, they look at it and give up. Test it with **Reach for the pointer** in the menu-bar icon's right-click menu. |
 | Nap | The cat makes its way up onto a window (or a page element), curls up and sleeps. Drag the window sideways and it rides along. Move it down, close it, or scroll the page away, and the cat is left standing on nothing: it looks left, looks right, looks down, waves, and drops. |
 | Chase | A chase across the floor, with a taunt and a miss. Anything in the way is hopped over or climbed; if it can't be, they double back. |
 | Pointer shake | Shake the pointer (the gesture that enlarges it on macOS) while they are on screen: both jump, cower, and bolt. |
@@ -62,7 +62,7 @@ Exercises: chin tucks, neck side tilts and a chest opener (for "tech neck"), plu
 
 The Windows version has had only light testing on real machines. Expected differences: no live window tracking (the pets use edges found on screen instead of window outlines), and the minimize button's position comes from Windows (or, for apps that draw their own title bar, its usual place at the window's top right).
 
-**To quit:** the tray menu or the **Quit TomStretch** button at the bottom of the settings window. In Task Manager it is listed as **TomStretch**.
+**To quit:** the **Quit TomStretch** button at the bottom of the settings panel, or the tray icon's right-click menu. In Task Manager it is listed as **TomStretch**.
 
 **To uninstall:** Start menu → **Uninstall TomStretch**, or Settings → Apps → TomStretch → Uninstall. This stops the app and removes it along with its settings, logs and caches. Installing a newer version keeps your settings.
 
@@ -70,9 +70,9 @@ The Windows version has had only light testing on real machines. Expected differ
 
 ### If something looks wrong
 
-- **A pet is invisible but its signs and sounds work:** tick **Simple art** in the tray menu. The pets switch to the built-in drawings, which don't depend on the graphics setup. The app also switches by itself when it detects the Rive art isn't drawing.
+- **A pet is invisible but its signs and sounds work:** tick **Simple art** in the tray icon's right-click menu. The pets switch to the built-in drawings, which don't depend on the graphics setup. The app also switches by itself when it detects the Rive art isn't drawing.
 - **Nothing appears at all (often in a virtual machine):** if the graphics driver crashes, TomStretch restarts once with GPU drawing turned off and keeps it off. You can force that from the start by launching it with `--safe-graphics`. Startup errors appear in a dialog and in the log.
-- **To report a problem:** choose **Show log file** in the tray menu and send `tomstretch.log`. It holds warnings and errors only, plus the system's graphics and display-scale details; it never includes screen contents.
+- **To report a problem:** choose **Show log file** in the tray icon's right-click menu and send `tomstretch.log`. It holds warnings and errors only, plus the system's graphics and display-scale details; it never includes screen contents.
 
 ### From source (either system)
 
@@ -100,7 +100,7 @@ To build the installers yourself: `npm run dist:mac` on a Mac, `npm run dist:win
 
 ## Desktop app
 
-A cat icon appears in the menu bar (system tray on Windows); there is no Dock icon. The menu has **Take a break now**, **Reach for the pointer** (runs the pointer gag on demand), snooze/pause, the main toggles, **Settings…** and **Quit**. Only one copy runs at a time.
+A cat icon appears in the menu bar (system tray on Windows); there is no Dock icon. Clicking it opens the settings panel right under it, like a browser extension's popup: the mode, **Take a break now**, snooze and pause, and every setting. Click the icon again, press Esc or click anywhere else to close it. Right-click the icon for the rest: **Reach for the pointer** (runs the pointer gag on demand), **Simple art**, **Show log file** and **Quit**. Only one copy runs at a time.
 
 - The overlay is transparent and click-through: clicks, scrolling and typing go to whatever is underneath. It only catches the mouse over the break sign, the timer board and (extension) the red button.
 - It never takes keyboard focus, so the app you are working in stays frontmost — which is how it knows which window to minimize.

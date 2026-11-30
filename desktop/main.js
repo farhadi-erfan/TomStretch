@@ -4,7 +4,7 @@
 // break timer, settings storage and window control. The pets themselves are
 // the same code as the extension's content script (src/content), running in a
 // transparent, click-through, always-on-top overlay that covers the screen.
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, powerMonitor, shell, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, nativeTheme, powerMonitor, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
@@ -411,30 +411,89 @@ function createOverlay() {
   }, 1000 / CURSOR_HZ);
 }
 
-async function openSettings() {
-  if (settingsWin) return settingsWin.focus();
-  const pid = await windowControl.frontAppPid(); // remember where the user was
-  if (pid && pid !== process.pid) lastUserPid = pid;
-  settingsWin = new BrowserWindow({
-    width: 360,
-    height: 720,
-    title: 'TomStretch',
-    resizable: false,
-    minimizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    webPreferences: webPreferences(),
-  });
-  settingsWin.setMenuBarVisibility(false);
-  settingsWin.loadFile(path.join(__dirname, '..', 'src', 'popup', 'popup.html'));
-  settingsWin.on('closed', () => (settingsWin = null));
+// Settings open as a panel under the menu-bar (or taskbar) icon, like a
+// browser extension's popup: a click on the icon shows or hides it, and it
+// hides when you click anywhere else. The panel is the settings page itself
+// (src/popup), so it has everything; the right-click menu keeps the rest.
+const PANEL_W = 360;
+let panelHiddenAt = 0;
+
+function placePanel() {
+  if (!settingsWin) return;
+  const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  const icon = tray ? tray.getBounds() : null;
+  const [, height] = settingsWin.getSize();
+  let x;
+  let y;
+  if (icon && icon.width) {
+    x = Math.round(icon.x + icon.width / 2 - PANEL_W / 2);
+    // Menu bar at the top (macOS) or taskbar at the bottom (Windows).
+    y = icon.y < area.y + area.height / 2 ? Math.round(icon.y + icon.height + 4) : Math.round(icon.y - height - 4);
+  } else {
+    x = area.x + area.width - PANEL_W - 8;
+    y = area.y + 8;
+  }
+  x = Math.max(area.x + 4, Math.min(x, area.x + area.width - PANEL_W - 4));
+  y = Math.max(area.y + 4, Math.min(y, area.y + area.height - height - 4));
+  settingsWin.setPosition(x, y);
 }
 
+async function openSettings() {
+  if (settingsWin && settingsWin.isVisible()) return settingsWin.focus();
+  const pid = await windowControl.frontAppPid(); // remember where the user was
+  if (pid && pid !== process.pid) lastUserPid = pid;
+  if (!settingsWin) {
+    settingsWin = new BrowserWindow({
+      width: PANEL_W,
+      height: 640,
+      title: 'TomStretch',
+      show: false,
+      frame: false,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      alwaysOnTop: true,
+      backgroundColor: nativeTheme.shouldUseDarkColors ? '#221d26' : '#fffdf8',
+      webPreferences: webPreferences(),
+    });
+    settingsWin.setMenuBarVisibility(false);
+    settingsWin.on('blur', () => {
+      if (!settingsWin || settingsWin.webContents.isDevToolsOpened() || process.env.DESKPET_SMOKE) return;
+      panelHiddenAt = Date.now();
+      settingsWin.hide();
+    });
+    settingsWin.on('closed', () => (settingsWin = null));
+    await settingsWin.loadFile(path.join(__dirname, '..', 'src', 'popup', 'popup.html'), { query: { panel: '1' } });
+    // As tall as the page, up to the screen's height (it scrolls past that).
+    const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+    const h = await settingsWin.webContents.executeJavaScript('document.documentElement.scrollHeight').catch(() => 640);
+    settingsWin.setSize(PANEL_W, Math.min(Math.ceil(h), area.height - 16));
+  }
+  placePanel();
+  settingsWin.show();
+  settingsWin.focus();
+  if (process.env.DESKPET_SMOKE) console.log('[smoke] panel', JSON.stringify(settingsWin.getBounds()), 'icon', JSON.stringify(tray && tray.getBounds()));
+}
+
+// The icon toggles the panel. (A click on the icon while the panel is open
+// first blurs it, which hides it: don't reopen it straight away.)
+function togglePanel() {
+  if (settingsWin && settingsWin.isVisible()) return settingsWin.hide();
+  if (Date.now() - panelHiddenAt < 300) return;
+  openSettings();
+}
+
+let trayMenu = null;
+
+// The right-click menu (a left click opens the settings panel).
 function buildTrayMenu() {
   if (!tray) return;
   const s = getSettings();
   const paused = s.pausedUntil > Date.now();
-  tray.setContextMenu(
+  trayMenu = (
     Menu.buildFromTemplate([
       { label: 'Take a break now', click: () => triggerBreak(true) },
       { label: 'Reach for the pointer', click: () => overlay.webContents.send('message', { type: 'SCENE', name: 'wrongMouse' }) },
@@ -471,6 +530,8 @@ function createTray() {
   tray = new Tray(icon);
   tray.setToolTip('TomStretch');
   buildTrayMenu();
+  tray.on('click', togglePanel);
+  tray.on('right-click', () => trayMenu && tray.popUpContextMenu(trayMenu));
 }
 
 // ---- App lifecycle ---------------------------------------------------------

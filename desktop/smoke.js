@@ -57,6 +57,7 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
     await new Promise((r) => (win.webContents.isLoading() ? win.webContents.once('did-finish-load', r) : r()));
     await new Promise((r) => setTimeout(r, 500));
     console.log('[popup]', await win.webContents.executeJavaScript(fs.readFileSync(process.env.DESKPET_SMOKE_POPUP_EVAL, 'utf8')));
+    fs.writeFileSync(path.join(dir, 'popup.png'), (await win.webContents.capturePage()).toPNG());
   };
 
   // DESKPET_SMOKE_EVAL=/path/to/script.js: instead of the break run, evaluate

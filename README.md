@@ -4,6 +4,14 @@ An animated cat and mouse who drop in on your screen. They are not there all the
 
 The cat ("Biscuit") is a hand-drawn blue-grey tabby with one bent ear, and the mouse ("Pip") a sand-coloured mouse with an olive scarf. The desktop app draws them with Rive. An animated SVG of the same art and poses is the fallback: the Chrome extension uses it, as does the desktop app's "Simple art" setting or a Rive file that fails to load in a released app. Both are built with [rigkit](https://github.com/farhadi-erfan/rigkit). Names live in `displayName` in `src/content/characters/*.js`.
 
+Three modes, at the top of settings and in the menu-bar item:
+
+| Mode | What happens |
+| --- | --- |
+| **Sleep** | Do not disturb: no pets and no reminders until you pick another mode. |
+| **Remind me** | The usual: a stretch break every 30 minutes (*Remind me every* in settings), and visits in between as *Drop by* says. |
+| **Hang around** | No break reminders; the pets just drop by now and then, rarely (every 5 minutes or so, or less often if *Drop by* is set rarer). *Take a break now* still works. |
+
 It ships in two forms that share the same pet code:
 
 - a **desktop app** (Electron) — the pets live on your whole desktop, stand on your windows and can minimize whichever one you are working in;

@@ -62,7 +62,7 @@ function setStore(obj) {
   for (const win of BrowserWindow.getAllWindows()) win.webContents.send('storage-changed', changes);
   if (changes.settings) {
     const after = getSettings();
-    if (after.enabled !== before.enabled || after.intervalMinutes !== before.intervalMinutes) schedule();
+    if (after.mode !== before.mode || after.intervalMinutes !== before.intervalMinutes) schedule();
     if (['enabled', 'visionTerrain', 'visionHz'].some((k) => after[k] !== before[k])) scanSoon(0);
     buildTrayMenu();
   }
@@ -84,12 +84,13 @@ const intervalMs = () => Math.max(1, Number(getSettings().intervalMinutes) || 30
 
 function schedule() {
   snoozeAt = null;
-  nextBreakAt = getSettings().enabled ? Date.now() + intervalMs() : null;
+  nextBreakAt = globalThis.DeskPet.settings.reminds(getSettings()) ? Date.now() + intervalMs() : null; // no timer while sleeping or hanging around
 }
 
 function triggerBreak(force) {
   const s = getSettings();
   if (!s.enabled) return { ok: false, reason: 'disabled' };
+  if (!force && !globalThis.DeskPet.settings.reminds(s)) return { ok: false, reason: 'roaming' };
   if (!force && s.pausedUntil > Date.now()) return { ok: false, reason: 'paused' };
   if (!force && away) {
     pendingBreak = true; // nobody to stretch; wait until they're back
@@ -439,11 +440,14 @@ function buildTrayMenu() {
       { label: 'Reach for the pointer', click: () => overlay.webContents.send('message', { type: 'SCENE', name: 'wrongMouse' }) },
       { label: `Snooze ${s.snoozeMinutes} min`, click: () => handlers.SNOOZE({}) },
       { type: 'separator' },
-      { label: 'Pause breaks for 30 min', click: () => saveSettings({ pausedUntil: Date.now() + 30 * 60000 }) },
-      { label: 'Pause breaks for 1 hour', click: () => saveSettings({ pausedUntil: Date.now() + 60 * 60000 }) },
-      { label: 'Resume breaks', visible: paused, click: () => saveSettings({ pausedUntil: 0 }) },
+      { label: 'Pause breaks for 30 min', visible: s.mode === 'remind', click: () => saveSettings({ pausedUntil: Date.now() + 30 * 60000 }) },
+      { label: 'Pause breaks for 1 hour', visible: s.mode === 'remind', click: () => saveSettings({ pausedUntil: Date.now() + 60 * 60000 }) },
+      { label: 'Resume breaks', visible: paused && s.mode === 'remind', click: () => saveSettings({ pausedUntil: 0 }) },
       { type: 'separator' },
-      { label: 'Show companion', type: 'checkbox', checked: s.enabled, click: (item) => saveSettings({ enabled: item.checked }) },
+      { label: 'Sleep (do not disturb)', type: 'radio', checked: s.mode === 'sleep', click: () => saveSettings({ mode: 'sleep' }) },
+      { label: 'Remind me to take breaks', type: 'radio', checked: s.mode === 'remind', click: () => saveSettings({ mode: 'remind' }) },
+      { label: 'Hang around (no reminders)', type: 'radio', checked: s.mode === 'roam', click: () => saveSettings({ mode: 'roam' }) },
+      { type: 'separator' },
       { label: 'Climb on things inside windows', type: 'checkbox', checked: s.visionTerrain, click: (item) => saveSettings({ visionTerrain: item.checked }) },
       {
         label: 'Simple art (if a pet is invisible)',

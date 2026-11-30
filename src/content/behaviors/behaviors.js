@@ -56,7 +56,7 @@
 
     // Drop-in visits (and the welcome back) are off; they only come for breaks.
     get visitsOff() {
-      return !(this.w.settings.visitMinutes > 0);
+      return !(DP.settings.visitPace(this.w.settings) > 0);
     }
 
     stop() {
@@ -90,8 +90,9 @@
 
     // ---- scheduling --------------------------------------------------------
 
-    // The gap averages the "Drop by" setting, give or take half of it.
-    scheduleVisit(delay = this.w.settings.visitMinutes * 60000 * rand(0.5, 1.5)) {
+    // The gap averages the "Drop by" setting (at least every few minutes
+    // when hanging around: see settings.js), give or take half of it.
+    scheduleVisit(delay = DP.settings.visitPace(this.w.settings) * 60000 * rand(0.5, 1.5)) {
       clearTimeout(this.visitTimer);
       if (!this.running || this.visitsOff) return;
       this.visitTimer = setTimeout(() => {

@@ -3,7 +3,18 @@
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
 
+  // mode: what the companion does.
+  //   'sleep'   do not disturb: no pets, no reminders
+  //   'remind'  break reminders every intervalMinutes, visits as "Drop by" says
+  //   'roam'    hanging around: no reminders; the pets drop by now and then
+  //             (rarely: every ROAM_MINUTES or so, or less often if Drop by
+  //             is set rarer)
+  // `enabled` (pets on screen at all) follows from it: false only in sleep.
+  const MODES = ['sleep', 'remind', 'roam'];
+  const ROAM_MINUTES = 5;
+
   const DEFAULTS = {
+    mode: 'remind',
     enabled: true,
     intervalMinutes: 30,
     snoozeMinutes: 5,
@@ -48,6 +59,9 @@
 
   function merge(stored) {
     const s = { ...DEFAULTS, ...(stored || {}) };
+    // Settings saved before modes existed: the on/off switch decides.
+    if (!MODES.includes(stored && stored.mode)) s.mode = stored && stored.enabled === false ? 'sleep' : 'remind';
+    s.enabled = s.mode !== 'sleep';
     s.exercises = { ...DEFAULTS.exercises, ...((stored && stored.exercises) || {}) };
     for (const [key, [lo, hi]] of Object.entries(RANGES)) {
       const v = Number(s[key]);
@@ -78,5 +92,15 @@
     });
   }
 
-  DP.settings = { DEFAULTS, merge, load, save, onChange };
+  // Break reminders run only in 'remind' (a break asked for by hand works in
+  // 'roam' too).
+  const reminds = (s) => s.mode === 'remind';
+  // Minutes between drop-in visits on average; 0 = none (only for breaks).
+  function visitPace(s) {
+    if (s.mode === 'sleep') return 0;
+    if (s.mode === 'roam') return Math.max(ROAM_MINUTES, Number(s.visitMinutes) || 0);
+    return Number(s.visitMinutes) || 0;
+  }
+
+  DP.settings = { DEFAULTS, MODES, merge, load, save, onChange, reminds, visitPace };
 })(globalThis);

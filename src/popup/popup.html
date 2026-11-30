@@ -8,16 +8,20 @@
 <body>
 <header>
   <h1>TomStretch</h1>
-  <label class="switch"><input type="checkbox" id="enabled"><span>Companion on</span></label>
 </header>
+<div class="modes" role="radiogroup" aria-label="Mode">
+  <label title="Do not disturb: no pets, no reminders"><input type="radio" name="mode" value="sleep"><span>Sleep</span></label>
+  <label title="Break reminders, and the pets drop by"><input type="radio" name="mode" value="remind"><span>Remind me</span></label>
+  <label title="No reminders; the pets drop by now and then"><input type="radio" name="mode" value="roam"><span>Hang around</span></label>
+</div>
 
 <section>
   <p id="status" class="status">…</p>
   <div class="row">
     <button id="breakNow" class="primary">Take a break now</button>
-    <button id="snooze">Snooze</button>
+    <button id="snooze" class="remind-only">Snooze</button>
   </div>
-  <div class="row">
+  <div class="row remind-only">
     <button data-pause="30">Pause 30 min</button>
     <button data-pause="60">Pause 1 h</button>
     <button id="resume" hidden>Resume</button>

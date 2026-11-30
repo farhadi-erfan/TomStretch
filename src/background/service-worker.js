@@ -12,7 +12,7 @@ async function schedule() {
   const s = await settings.load();
   await chrome.alarms.clear(BREAK);
   await chrome.alarms.clear(SNOOZE);
-  if (!s.enabled) return;
+  if (!settings.reminds(s)) return; // no timer while sleeping or hanging around
   const minutes = Math.max(1, Number(s.intervalMinutes) || 30);
   chrome.alarms.create(BREAK, { delayInMinutes: minutes, periodInMinutes: minutes });
 }
@@ -25,7 +25,7 @@ chrome.runtime.onInstalled.addListener(schedule);
 chrome.runtime.onStartup.addListener(ensureScheduled);
 
 settings.onChange((next, prev) => {
-  if (next.enabled !== prev.enabled || next.intervalMinutes !== prev.intervalMinutes) schedule();
+  if (next.mode !== prev.mode || next.intervalMinutes !== prev.intervalMinutes) schedule();
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -45,6 +45,7 @@ async function activeTab() {
 async function triggerBreak(force) {
   const s = await settings.load();
   if (!s.enabled) return { ok: false, reason: 'disabled' };
+  if (!force && !settings.reminds(s)) return { ok: false, reason: 'roaming' };
   if (!force && s.pausedUntil > Date.now()) return { ok: false, reason: 'paused' };
   try {
     const tab = await activeTab();

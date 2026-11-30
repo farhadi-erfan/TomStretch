@@ -9,7 +9,7 @@
 // choice. Running from source (deskpetBridge.strictArt: npm start, the smoke
 // test) there is no quiet fallback: a missing file or a Rive failure is
 // reported as an error and the Rive canvas stays, so it gets fixed (usually:
-// `rive login`, then `npm run rive`) instead of testing the SVG by mistake.
+// `rive login`, then `npm run art`) instead of testing the SVG by mistake.
 //
 // What the .riv must contain is documented in assets/rive/README.md. In short:
 // one state machine driven by the values below. Each can be either a property
@@ -145,7 +145,7 @@
         clearTimeout(this._loadTimer);
         clearTimeout(this._blankTimer);
         this.el.dataset.riveError = why;
-        console.error('[DeskPet] Rive failed for', this.def.rive.file, '-', why, '- no SVG fallback when running from source; fix the .riv (rive login, then npm run rive)');
+        console.error('[DeskPet] Rive failed for', this.def.rive.file, '-', why, '- no SVG fallback when running from source; fix the .riv (rive login, then npm run art)');
         return;
       }
       console.warn('[DeskPet] Rive art not shown for', this.def.rive.file, '-', why, '- using the simple drawing');
@@ -245,7 +245,7 @@
     if (!bridge || !bridge.readAsset) return; // the Chrome extension: SVG by design
     if (!settings.riveArt) return; // the default: rigkit's animated SVG
     const missing = (why) => {
-      if (bridge.strictArt && settings.riveArt) console.error('[DeskPet] no Rive art:', why, '- with Rive art on, running from source, there is no SVG fallback; run `rive login`, then `npm run rive`');
+      if (bridge.strictArt && settings.riveArt) console.error('[DeskPet] no Rive art:', why, '- with Rive art on, running from source, there is no SVG fallback; run `rive login`, then `npm run art`');
     };
     if (!g.rive) return missing('the Rive runtime did not load');
     for (const def of Object.values(DP.characters)) {

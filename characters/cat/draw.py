@@ -7,7 +7,7 @@
 #
 # Limbs are capsules with round ends, so they overlap cleanly at the joints
 # when rotated. The tree of parts comes from rigkit.biped. After a change,
-# `npm run rive` builds the Rive and SVG art (see rigkit.config.js).
+# `npm run art` builds the Rive and SVG art (see rigkit.config.js).
 import os, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))

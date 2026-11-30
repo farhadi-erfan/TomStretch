@@ -25,6 +25,17 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
   const at = (ms, fn) => setTimeout(() => fn().catch((e) => console.log('[smoke] error', e)), ms);
   const log = async (label) => console.log(`[smoke] ${label}`, await state(), JSON.stringify(probe()));
 
+  // The pets must be drawn with Rive (not the SVG fallback) unless the
+  // profile chose Simple art: anything else fails the run straight away.
+  const artCheck = async () => {
+    const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { simpleArt: !!w.settings.simpleArt, pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, error: c.el.dataset.riveError || null })) }; })())`));
+    if (r.simpleArt) return console.log('[smoke] art: Simple art chosen, SVG expected');
+    const bad = r.pets.filter((p) => p.renderer !== 'RiveRenderer' || p.error);
+    if (!bad.length) return console.log('[smoke] art: Rive', r.pets.map((p) => p.name).join(', '));
+    console.log('[smoke] FAIL: not drawn with Rive:', JSON.stringify(bad), '- run `rive login`, then `npm run rive`');
+    app.exit(1);
+  };
+
   // DESKPET_SMOKE_POPUP_EVAL=/path/to/script.js: run this in the settings
   // window first (it opens it), print the result, then go on.
   const popupEval = async () => {
@@ -43,6 +54,7 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
   if (process.env.DESKPET_SMOKE_EVAL) {
     at(3000, async () => {
       await js(`clearTimeout(DeskPet.world.behaviors.visitTimer)`);
+      await artCheck();
       await popupEval();
       console.log('[eval]', await js(fs.readFileSync(process.env.DESKPET_SMOKE_EVAL, 'utf8')));
       await shot('eval.png');
@@ -53,6 +65,7 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
 
   at(3000, async () => {
     await js(`clearTimeout(DeskPet.world.behaviors.visitTimer)`);
+    await artCheck();
     await log('boot');
     startBreak();
   });

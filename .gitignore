@@ -4,3 +4,6 @@ dist/
 !.claude/skills/
 .DS_Store
 __pycache__/
+
+# rigkit build copies (the app loads assets/rive/*.riv)
+rive/*.riv

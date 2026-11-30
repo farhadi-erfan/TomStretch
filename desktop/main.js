@@ -188,6 +188,15 @@ const handlers = {
   PLAYGROUND_DELETE(msg) {
     return playground.remove(String(msg.id));
   },
+  // "Update from project" (desktop/updater.js), from the panel.
+  UPDATE_STATUS() {
+    return updater ? { available: updater.available(), busy: updater.busy, label: updater.label() } : { available: false };
+  },
+  UPDATE_APP() {
+    if (!updater || updater.busy) return { ok: false };
+    updater.run(); // runs on; the panel shows it's busy
+    return { ok: true };
+  },
 };
 
 let playground = null;

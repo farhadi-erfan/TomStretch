@@ -115,6 +115,23 @@
   }
   if ($('quit')) $('quit').addEventListener('click', () => send({ type: 'QUIT' }));
 
+  // Desktop: rebuild the app with the studio's edits (desktop/updater.js).
+  if ($('update') && document.body.classList.contains('desktop')) {
+    const showUpdate = async () => {
+      const st = (await send({ type: 'UPDATE_STATUS' })) || {};
+      $('update').hidden = !st.available;
+      $('update').disabled = !!st.busy;
+      $('update').textContent = st.label || 'Update from project';
+      $('updateStatus').textContent = st.busy ? 'Building… TomStretch reopens when it is done (about half a minute).' : '';
+    };
+    $('update').addEventListener('click', async () => {
+      await send({ type: 'UPDATE_APP' });
+      showUpdate();
+    });
+    addEventListener('focus', showUpdate);
+    showUpdate();
+  }
+
   const clock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
   async function renderStatus() {

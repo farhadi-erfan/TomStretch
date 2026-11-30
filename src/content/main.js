@@ -8,7 +8,7 @@
     if (document.querySelector('desk-pet')) return;
 
     const world = { settings: await DP.settings.load(), sfx: DP.sfx };
-    if (DP.loadRiveAssets) await DP.loadRiveAssets(); // desktop: use Rive art if it is there
+    if (DP.loadRiveAssets) await DP.loadRiveAssets(world.settings); // desktop: the Rive art
     world.stage = new DP.Stage();
     world.cat = world.stage.addCharacter(DP.characters.cat);
     world.mouse = world.stage.addCharacter(DP.characters.mouse);

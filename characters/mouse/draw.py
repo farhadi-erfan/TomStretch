@@ -132,8 +132,8 @@ EYES = {
     'open': {
         'eye-white-l': [fill(ellipse(369, 246, 34, 62), WHITE, width=4.5)],
         'eye-white-r': [fill(ellipse(mx(369), 246, 34, 62), WHITE, width=4.5)],
-        'pupil-l': [fill(ellipse(388, 264, 15, 26), PUPIL, False)],
-        'pupil-r': [fill(ellipse(mx(388), 264, 15, 26), PUPIL, False)],
+        'pupil-l': [fill(ellipse(369, 250, 15, 26), PUPIL, False)],
+        'pupil-r': [fill(ellipse(mx(369), 250, 15, 26), PUPIL, False)],
         'brow-l': [line('M340 168 Q366 146 394 160', 6)],
         'brow-r': [line(f'M{mx(340)} 168 Q{mx(366)} 146 {mx(394)} 160', 6)],
     },
@@ -219,7 +219,7 @@ JOINTS = {
     'legL': HIP_L, 'shinL': KNEE_L, 'legR': HIP_R, 'shinR': KNEE_R,
     'armL': SH_L, 'foreL': EL_L, 'armR': SH_R, 'foreR': EL_R,
     'head': (CX, 450), 'earL': (290, 236), 'earR': (mx(290), 236),
-    'eyes': (CX, 244), 'pupils': (CX, 262), 'browL': (366, 156), 'browR': (mx(366), 156),
+    'eyes': (CX, 244), 'pupils': (CX, 250), 'browL': (366, 156), 'browR': (mx(366), 156),
     'mouth': (CX, 366), 'blush': (CX, 366), 'sweat': (600, 180),
 }
 SIDE_JOINTS = {

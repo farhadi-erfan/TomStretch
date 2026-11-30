@@ -21,7 +21,9 @@
     }
     mount(el) {
       this.el = el;
-      this.puppet = g.rigkit.puppet(el, this.def.art, { styleRoot: document.createDocumentFragment() });
+      // fallback: the SVG on purpose (the Chrome extension, Simple art, or a
+      // released app whose Rive art failed): rigkit doesn't warn about it.
+      this.puppet = g.rigkit.puppet(el, this.def.art, { styleRoot: document.createDocumentFragment(), fallback: true });
       const svg = this.puppet.svg;
       svg.style.height = '100%'; // the box's size, as the stage gives it (rigkit's default is width-led)
       el.prepend(svg); // under the sign
@@ -80,6 +82,9 @@
       parent.appendChild(this.el);
       this.setScale(1);
       this.setState('idle');
+      // Eyes straight ahead, at the user. Nothing else aims them in ordinary
+      // play, and a Rive file's gaze numbers start at 0 (hard up and left).
+      this.gaze(0, 0);
     }
 
     setScale(scale) {

@@ -2,8 +2,14 @@
 // Implements the same contract as SvgRigRenderer (see character.js), so
 // scenes, locomotion and the break system do not know the difference.
 //
-// It is used only when BOTH are present: the Rive runtime (global `rive`) and
-// the character's .riv file. Otherwise the SVG rig is used, silently.
+// It is used when BOTH are present: the Rive runtime (global `rive`) and the
+// character's .riv file. The desktop app always ships both; the SVG rig is a
+// fallback for real emergencies in a released app (a file that won't load, a
+// canvas that stays blank on some graphics setups) and the user's "Simple art"
+// choice. Running from source (deskpetBridge.strictArt: npm start, the smoke
+// test) there is no quiet fallback: a missing file or a Rive failure is
+// reported as an error and the Rive canvas stays, so it gets fixed (usually:
+// `rive login`, then `npm run rive`) instead of testing the SVG by mistake.
 //
 // What the .riv must contain is documented in assets/rive/README.md. In short:
 // one state machine driven by the values below. Each can be either a property
@@ -21,6 +27,7 @@
   // The state input's value is the position of the state's name in this list.
   DP.RIVE_STATE_IDS = Object.keys(DP.STATES);
 
+  const strict = () => !!(g.deskpetBridge && g.deskpetBridge.strictArt);
   const MAX_CANVAS = 2048; // px on the long side, however far the cat zooms
   const LOAD_TIMEOUT = 8000; // ms for a .riv to load before giving up on it
 
@@ -119,6 +126,14 @@
 
     _fallBack(why) {
       if (this.fb) return;
+      if (strict()) {
+        // From source: report it, keep Rive, don't hide the problem.
+        clearTimeout(this._loadTimer);
+        clearTimeout(this._blankTimer);
+        this.el.dataset.riveError = why;
+        console.error('[DeskPet] Rive failed for', this.def.rive.file, '-', why, '- no SVG fallback when running from source; fix the .riv (rive login, then npm run rive)');
+        return;
+      }
       console.warn('[DeskPet] Rive art not shown for', this.def.rive.file, '-', why, '- using the simple drawing');
       clearTimeout(this._loadTimer);
       clearTimeout(this._blankTimer);
@@ -209,17 +224,23 @@
   }
 
   // Fetch each character's .riv (if the shell can supply files and the runtime
-  // is loaded). Characters without one keep the SVG rig.
-  DP.loadRiveAssets = async function () {
+  // is loaded). Characters without one keep the SVG rig; running from source
+  // that is an error (unless the user chose Simple art).
+  DP.loadRiveAssets = async function (settings = {}) {
     const bridge = g.deskpetBridge;
-    if (!g.rive || !bridge || !bridge.readAsset) return;
+    if (!bridge || !bridge.readAsset) return; // the Chrome extension: SVG by design
+    const missing = (why) => {
+      if (bridge.strictArt && !settings.simpleArt) console.error('[DeskPet] no Rive art:', why, '- no SVG fallback when running from source; run `rive login`, then `npm run rive`');
+    };
+    if (!g.rive) return missing('the Rive runtime did not load');
     for (const def of Object.values(DP.characters)) {
       if (!def.rive) continue;
       try {
         const bytes = await bridge.readAsset(def.rive.file);
         if (bytes) def.rive.buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+        else missing(`assets/rive/${def.rive.file} could not be read`);
       } catch (e) {
-        /* no file: SVG rig */
+        missing(`assets/rive/${def.rive.file} could not be read (${e && e.message})`);
       }
     }
   };

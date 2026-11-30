@@ -1,8 +1,12 @@
 // How TomStretch's characters are built with rigkit (github:farhadi-erfan/rigkit):
 //   characters/<name>/draw.py  ->  characters/<name>/<name>.rig.json
-//   npm run rive               ->  rive/<name>/scene.rml (checked by the Rive CLI)
-//                                  and src/content/characters/<name>.rigkit.js (animated SVG)
-//   npm run rive -- --publish  ->  also assets/rive/<name>.riv (needs `rive login`)
+//   npm run rive  ->  rive/<name>/scene.rml (checked by the Rive CLI),
+//                     assets/rive/<name>.riv (the app's art: needs `rive login`, and
+//                     stops with an error without it), and
+//                     src/content/characters/<name>.rigkit.js (the SVG fallback)
+//   npm run rive:no-publish  ->  the same without the .riv: the app's Rive art is
+//                     then out of date, so only for when you can't sign in yet
+//   npm run rive:check  ->  fails if any .riv is missing or behind its drawing
 'use strict';
 const biped = require('rigkit/presets/biped');
 

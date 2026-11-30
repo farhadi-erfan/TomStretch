@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld('deskpetBridge', {
   setInteractive: (on) => ipcRenderer.send('set-interactive', !!on),
   setOnStage: (on) => ipcRenderer.send('on-stage', !!on),
   readAsset: (name) => ipcRenderer.invoke('read-asset', name),
+  // Running from source (npm start, the smoke test): Rive problems are errors,
+  // not a quiet switch to the SVG drawing (see rive-renderer.js).
+  strictArt: process.argv.includes('--deskpet-strict-art'),
   on: (channel, cb) => {
     if (INBOUND.includes(channel)) ipcRenderer.on(channel, (event, data) => cb(data));
   },

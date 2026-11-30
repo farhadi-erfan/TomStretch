@@ -133,8 +133,8 @@ EYES = {
     'open': {
         'eye-white-l': [fill(ellipse(322, 226, 32, 48), WHITE, width=4.5)],
         'eye-white-r': [fill(ellipse(399, 229, 26, 46), WHITE, width=4.5)],
-        'pupil-l': [fill(ellipse(327, 238, 10, 18), INK, False)],
-        'pupil-r': [fill(ellipse(396, 238, 10, 18), INK, False)],
+        'pupil-l': [fill(ellipse(322, 229, 10, 18), INK, False)],
+        'pupil-r': [fill(ellipse(399, 232, 10, 18), INK, False)],
         'brow-l': [line('M292 168 Q314 146 344 156', 6)],
         'brow-r': [line('M380 152 Q406 144 428 164', 6)],
     },
@@ -239,7 +239,7 @@ JOINTS = {  # stage coordinates
     'legL': HIP_L, 'shinL': KNEE_L, 'legR': HIP_R, 'shinR': KNEE_R,
     'armL': (272, 462), 'foreL': (236, 548), 'armR': (428, 462), 'foreR': (464, 548),
     'head': (350, 395), 'earL': (250, 180), 'earR': (452, 190),
-    'eyes': (360, 230), 'pupils': (370, 238), 'browL': (318, 162), 'browR': (404, 160),
+    'eyes': (360, 230), 'pupils': (360, 230), 'browL': (318, 162), 'browR': (404, 160),
     'mouth': (370, 322), 'blush': (366, 300), 'sweat': (510, 190),
 }
 EXTRA = {

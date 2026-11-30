@@ -355,6 +355,8 @@ const webPreferences = () => ({
   preload: path.join(__dirname, 'preload.js'),
   backgroundThrottling: false,
   autoplayPolicy: 'no-user-gesture-required',
+  // From source, the pets must be drawn with Rive: no quiet SVG fallback.
+  additionalArguments: app.isPackaged ? [] : ['--deskpet-strict-art'],
 });
 
 function createOverlay() {

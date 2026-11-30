@@ -1395,22 +1395,22 @@
                                 </Shape>
                             </Node>
                             <Node x="1.516" y="-25.013" name="eyes" id="0:52">
-                                <Node x="1.516" y="1.213" name="pupils" id="0:53">
+                                <Node x="0" y="0" name="pupils" id="0:53">
                                     <Shape name="Drawn">
                                         <PointsPath isClosed="true" isClockwise="false" name="Path">
-                                            <CubicDetachedVertex x="2.425" y="0" inRotation="-1.5708" inDistance="1.507" outRotation="1.5708" outDistance="1.507"/>
-                                            <CubicDetachedVertex x="3.941" y="2.729" inRotation="3.1416" inDistance="0.837" outRotation="0" outDistance="0.837"/>
-                                            <CubicDetachedVertex x="5.457" y="0" inRotation="1.5708" inDistance="1.507" outRotation="-1.5708" outDistance="1.507"/>
-                                            <CubicDetachedVertex x="3.941" y="-2.728" inRotation="0" inDistance="0.837" outRotation="3.1416" outDistance="0.837"/>
+                                            <CubicDetachedVertex x="4.396" y="0.304" inRotation="-1.5708" inDistance="1.507" outRotation="1.5708" outDistance="1.507"/>
+                                            <CubicDetachedVertex x="5.912" y="3.032" inRotation="3.1416" inDistance="0.838" outRotation="0" outDistance="0.837"/>
+                                            <CubicDetachedVertex x="7.428" y="0.304" inRotation="1.5708" inDistance="1.507" outRotation="-1.5708" outDistance="1.507"/>
+                                            <CubicDetachedVertex x="5.912" y="-2.425" inRotation="0" inDistance="0.837" outRotation="3.1416" outDistance="0.838"/>
                                         </PointsPath>
                                         <Fill name="Fill"><SolidColor colorValue="FF3B2A20" name="Color"/></Fill>
                                     </Shape>
                                     <Shape name="Drawn">
                                         <PointsPath isClosed="true" isClockwise="false" name="Path">
-                                            <CubicDetachedVertex x="-8.035" y="0" inRotation="-1.5708" inDistance="1.507" outRotation="1.5708" outDistance="1.507"/>
-                                            <CubicDetachedVertex x="-6.519" y="2.729" inRotation="3.1416" inDistance="0.837" outRotation="0" outDistance="0.837"/>
-                                            <CubicDetachedVertex x="-5.003" y="0" inRotation="1.5708" inDistance="1.507" outRotation="-1.5708" outDistance="1.507"/>
-                                            <CubicDetachedVertex x="-6.519" y="-2.728" inRotation="0" inDistance="0.837" outRotation="3.1416" outDistance="0.837"/>
+                                            <CubicDetachedVertex x="-7.277" y="-0.151" inRotation="-1.5708" inDistance="1.507" outRotation="1.5708" outDistance="1.507"/>
+                                            <CubicDetachedVertex x="-5.761" y="2.578" inRotation="3.1416" inDistance="0.837" outRotation="0" outDistance="0.838"/>
+                                            <CubicDetachedVertex x="-4.245" y="-0.151" inRotation="1.5708" inDistance="1.507" outRotation="-1.5708" outDistance="1.507"/>
+                                            <CubicDetachedVertex x="-5.761" y="-2.88" inRotation="0" inDistance="0.838" outRotation="3.1416" outDistance="0.837"/>
                                         </PointsPath>
                                         <Fill name="Fill"><SolidColor colorValue="FF3B2A20" name="Color"/></Fill>
                                     </Shape>
@@ -10654,21 +10654,21 @@
         <LinearAnimation loopValue="oneShot" duration="1" name="lookX 0" id="0:132">
             <KeyedObject objectId="0:53">
                 <KeyedProperty property="x">
-                    <KeyFrameDouble value="-1.084" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-2.6" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="oneShot" duration="1" name="lookX 100" id="0:133">
             <KeyedObject objectId="0:53">
                 <KeyedProperty property="x">
-                    <KeyFrameDouble value="4.116" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="2.6" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
         <LinearAnimation loopValue="oneShot" duration="1" name="lookY 0" id="0:135">
             <KeyedObject objectId="0:53">
                 <KeyedProperty property="y">
-                    <KeyFrameDouble value="-1.387" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-2.6" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:23">
@@ -10680,7 +10680,7 @@
         <LinearAnimation loopValue="oneShot" duration="1" name="lookY 100" id="0:136">
             <KeyedObject objectId="0:53">
                 <KeyedProperty property="y">
-                    <KeyFrameDouble value="3.813" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="2.6" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:23">

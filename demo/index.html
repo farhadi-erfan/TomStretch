@@ -62,6 +62,8 @@
 <script src="../src/content/world/terrain.js"></script>
 <script src="../src/content/world/dom-terrain.js"></script>
 <script src="../src/content/world/locomotion.js"></script>
+<script src="../src/vendor/rigkit-behavior.js"></script>
+<script src="../src/content/behaviors/pair.rigkit.js"></script>
 <script src="../src/content/behaviors/director.js"></script>
 <script src="../src/content/behaviors/behaviors.js"></script>
 <script src="../src/content/break/break-sequence.js"></script>
@@ -69,7 +71,7 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const world = () => DeskPet.world;
-  const play = (name) => world().behaviors.play(name, 1, (s) => world().behaviors[name](s));
+  const play = (name) => world().behaviors.scene(name);
   $('gag').onclick = () => play('wrongMouse');
   $('chase').onclick = () => play('chaseThrough');
   $('nap').onclick = () => play('napVisit');

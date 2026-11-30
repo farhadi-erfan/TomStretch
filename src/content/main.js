@@ -44,7 +44,7 @@
     // the pointer to come back down to somewhere they can get at.
     world.playScene = (name) => {
       const b = world.behaviors;
-      const go = () => b.play(name, 2.2, (s) => b[name](s));
+      const go = () => b.scene(name);
       if (name !== 'wrongMouse' && name !== 'hello') return go();
       const until = Date.now() + 8000;
       const wait = () => {
@@ -61,7 +61,7 @@
       if (msg.type === 'BREAK_START') {
         world.breaks.start();
         sendResponse({ ok: true });
-      } else if (msg.type === 'SCENE' && typeof world.behaviors[msg.name] === 'function' && world.settings.enabled) {
+      } else if (msg.type === 'SCENE' && world.behaviors.hasScene(msg.name) && world.settings.enabled) {
         world.playScene(msg.name);
       } else if (msg.type.startsWith('PLAYGROUND_') && world.playground && world.settings.enabled) {
         world.playground.onMessage(msg);

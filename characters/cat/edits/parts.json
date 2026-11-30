@@ -2,7 +2,22 @@
   "rigkit-parts": 1,
   "parts": {
     "sHead-2": {
-      "shapes": true
+      "shapes": true,
+      "base": [
+        364,
+        132,
+        178,
+        216
+      ],
+      "layout": [
+        364.2,
+        134,
+        [
+          -1,
+          1
+        ],
+        0
+      ]
     },
     "s-eyebrow": {
       "shapes": true,
@@ -12,10 +27,46 @@
         132,
         178,
         216
+      ],
+      "layout": [
+        364,
+        132,
+        1,
+        0
+      ],
+      "entry": [
+        "side|s-eyebrow",
+        "view"
       ]
     },
     "smSmile": {
-      "shapes": true
+      "shapes": true,
+      "base": [
+        400,
+        300,
+        76,
+        42
+      ],
+      "layout": [
+        385.2,
+        306.3,
+        1,
+        10.5
+      ]
+    },
+    "sHead": {
+      "base": [
+        140,
+        28,
+        362,
+        374
+      ],
+      "layout": [
+        134.5,
+        29.6,
+        1,
+        0
+      ]
     }
   }
 }

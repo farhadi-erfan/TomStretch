@@ -9,3 +9,6 @@ __pycache__/
 # API keys for the playground (never commit)
 .env
 .env.*
+
+# rigkit editor parts (python3 characters/<name>/draw.py --parts)
+characters/*/parts/

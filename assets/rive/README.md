@@ -1,6 +1,6 @@
 # Rive character art
 
-`npm run rive:publish` generates both files from code with rigkit and puts them here (see the main README); it needs your own `rive login`. The app uses them only when **Rive art (experimental)** is on; rigkit's animated SVG is the default. You can also replace either with one drawn by hand in the Rive editor.
+`npm run rive:export` generates both files from code with rigkit and puts them here (see the main README); it needs your own `rive login`. The app uses them only when **Rive art (experimental)** is on; rigkit's animated SVG is the default. You can also replace either with one drawn by hand in the Rive editor.
 
 Drop `cat.riv` and/or `mouse.riv` in this folder and the desktop app draws that character with Rive instead of the built-in animated SVG. No code changes; restart the app. A character without a file keeps the SVG rig, so you can replace one at a time.
 

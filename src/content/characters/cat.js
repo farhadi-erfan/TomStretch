@@ -1,6 +1,6 @@
 // The cat: its size on screen, where it stands and holds a sign, and its art.
 // The art is drawn in characters/cat/draw.py and built with rigkit
-// (`npm run rive`): an animated SVG (cat.rigkit.js) and a Rive file
+// (`npm run art`): an animated SVG (cat.rigkit.js) and a Rive file
 // (assets/rive/cat.riv) that play the same poses.
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
@@ -17,7 +17,7 @@
     // instead of the SVG; see assets/rive/README.md for what it must contain.
     rive: { file: 'cat.riv', artboard: 'Cat', stateMachine: 'Pet', frame: { width: 200, height: 170, left: 40, box: [120, 140] } },
     // The drawing and its animation: rigkit's animated SVG (cat.rigkit.js,
-    // built by `npm run rive` from characters/cat/draw.py). Used by the
+    // built by `npm run art` from characters/cat/draw.py). Used by the
     // extension, and on the desktop when Rive is off or fails.
     art: g.rigkit && g.rigkit.art.cat,
   };

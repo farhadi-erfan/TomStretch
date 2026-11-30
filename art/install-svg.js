@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Puts what the SVG renderer needs where the app loads it (run by `npm run rive`
+// Puts what the SVG renderer needs where the app loads it (run by `npm run art`
 // after `rigkit build`):
 //   node_modules/rigkit/js/runtime/rigkit.js  ->  src/vendor/rigkit.js
-//   rive/<name>.rigkit.js                     ->  src/content/characters/<name>.rigkit.js
+//   art/<name>.rigkit.js                     ->  src/content/characters/<name>.rigkit.js
 // The Chrome extension, the demo page and the desktop app's "Simple art" (and
 // Rive fallback) draw the characters from these: rigkit's animated SVG, which
 // plays the same poses as the .riv files.

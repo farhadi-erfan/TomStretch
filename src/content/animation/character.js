@@ -80,6 +80,9 @@
       parent.appendChild(this.el);
       this.setScale(1);
       this.setState('idle');
+      // Eyes straight ahead, at the user. Nothing else aims them in ordinary
+      // play, and a Rive file's gaze numbers start at 0 (hard up and left).
+      this.gaze(0, 0);
     }
 
     setScale(scale) {

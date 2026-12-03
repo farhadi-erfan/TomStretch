@@ -29,12 +29,15 @@ module.exports = {
   out: 'art',
   runtime: 'src/vendor/rigkit.js', // rigkit's browser runtime (and rigkit-behavior.js beside it), copied here by every build
 
-  // What the pair do when they drop by: behavior/pair.json, a state machine the
-  // studio's Behavior tab edits (npm run studio). src/content/behaviors/behaviors.js
-  // runs it and supplies these actions. The break and the playground are still
-  // scripted in code (break-sequence.js, playground.js).
+  // State machines the studio's Behavior tab edits (npm run studio):
+  //   behavior/pair.json   what the pair do when they drop by (behaviors.js runs it)
+  //   behavior/break.json  the break's "Take a break?" question, from the cat
+  //                        arriving on the button to the answer (break-sequence.js
+  //                        runs it; its "answered" node hands the answer back)
+  // The app supplies these actions to both. The rest of the break and the
+  // playground are still scripted in code (break-sequence.js, playground.js).
   behavior: {
-    files: ['behavior/pair.json'],
+    files: ['behavior/pair.json', 'behavior/break.json'],
     out: 'src/content/behaviors/pair.rigkit.js',
     actions: {
       begin: { params: { from: { type: 'enum', values: ['random', 'far'], required: true }, speed: { type: 'number', min: 100, max: 2000 }, gag: 'boolean' }, doc: 'start a scene: pick the side they come in from (far = away from the pointer) and the scene speed (px/s, more on wide screens); gag starts the pointer-gag cooldown' },
@@ -58,12 +61,13 @@ module.exports = {
       toNapSpot: { actor: true, doc: 'climb up to a ledge or window top to nap on; true if it got there' },
       perch: { actor: true, params: { on: { type: 'boolean', required: true } }, doc: 'ride along with the surface it is on (or stop)' },
       airFall: { actor: true, doc: 'the surface left: hang in the air, look around, look down, wave, fall' },
+      ask: { actor: true, params: { text: 'string' }, doc: 'break.json only: hold up the "Take a break?" sign (text replaces the question) and wait for Yes / Snooze / No; its result is start, snooze or skip (snooze after 3 minutes unanswered). Leaving the node takes the sign down' },
     },
     events: {
       'visit-time': 'time for a drop-in visit (the "Drop by" setting paces it)',
       shake: 'the user shook the pointer',
       return: 'the user came back after being away',
-      'perch-lost': 'the surface a perched character was on moved away',
+      'perch-lost': 'the surface a perched character was on moved away (perch on: true ties it to one)',
     },
     vars: {
       helloReady: 'boolean', // the first visit can open with the hello (pointer gag on, pointer seen)

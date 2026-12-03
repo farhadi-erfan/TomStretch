@@ -32,6 +32,7 @@
       this.holding = false; // the cat is clinging to the user's pointer
       this.current = null; // the scene the runner is playing on the Director: {s, priority}
       this.pending = {}; // actions that ran on, by actor (approach)
+      this.perchLostFns = []; // others who want to know (the break's question)
 
       this.doc = g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.pair;
       if (!this.doc || !g.rigkit.behavior) throw new Error('behavior/pair.json is not built (npm run art), or rigkit-behavior.js is not loaded');
@@ -217,12 +218,15 @@
 
     // ---- the actions pair.json calls (declared in rigkit.config.js) -------------
 
-    actions() {
+    // scene: the Director scene they run in (default: the visit playing). The
+    // break passes its own, so break.json can use them too.
+    actions(scene = () => this.current && this.current.s) {
       const W = this.w;
       const cur = () => W.sensors.cursor;
       const s = () => {
-        if (!this.current) throw new Error('no scene is playing');
-        return this.current.s;
+        const sc = scene();
+        if (!sc) throw new Error('no scene is playing');
+        return sc;
       };
       const sideOf = (c, way) =>
         way === 'ahead' ? this.away : way === 'back' ? -this.away : way === 'fromPointer' ? (cur().x > c.x ? -1 : 1) : undefined;
@@ -325,7 +329,10 @@
             c.perch = null;
             return;
           }
-          const p = W.terrain.standingOn(c.x, c.y) || this.napAt;
+          // On the floor: nothing to tie to (the floor stays put).
+          // The nap spot as a fallback, if it is still there and under the feet.
+          const nap = this.napAt && W.terrain.platforms.find((q) => q.id === this.napAt.id);
+          const p = W.terrain.standingOn(c.x, c.y) || (nap && c.x >= nap.x1 - 4 && c.x <= nap.x2 + 4 && Math.abs(nap.top - c.y) <= 12 ? nap : null);
           if (p) this.perchOn(c, p);
         },
         airFall: (a, { actor: c }) => this.airFall(s(), c),
@@ -554,8 +561,15 @@
           c.setPos(r.left + perch.dx, this.vh - r.top);
         }
       }
-      // Asleep up there? The "nap-sleep" node falls.
-      if (lost && this.running) this.runner.event('perch-lost');
+      if (!lost) return;
+      // Asleep up there? The "nap-sleep" node falls. Asking about a break up
+      // there? break.json hears it too.
+      if (this.running) this.runner.event('perch-lost');
+      for (const fn of this.perchLostFns) fn();
+    }
+
+    onPerchLost(fn) {
+      this.perchLostFns.push(fn);
     }
 
     // ---- reactions ---------------------------------------------------------

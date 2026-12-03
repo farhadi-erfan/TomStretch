@@ -194,7 +194,7 @@
     { "from": "nap", "to": "nap-sleep", "on": "done", "when": [{ "var": "there", "op": "==", "value": true }] },
     { "from": "nap", "to": "chase", "on": "done" },
     { "from": "nap-sleep", "to": "nap-wake", "on": "timer", "ms": [40000, 80000] },
-    { "from": "nap-sleep", "to": "nap-fall", "on": "event", "event": "perch-lost" },
+    { "from": "nap-sleep", "to": "nap-fall", "on": "event", "event": "ground-lost" },
     { "from": "nap-wake", "to": "offstage", "on": "done" },
     { "from": "nap-fall", "to": "offstage", "on": "done" },
 

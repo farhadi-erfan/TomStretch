@@ -69,8 +69,7 @@
       this.state = null;
       this.hidden = false;
       this.gazeLock = false; // true while a routine is directing the eyes
-      this.perch = null; // {rectId, dx, top} while sitting on a moving surface
-      this.perchLost = false;
+      this.perch = null; // {rectId, kind, dx, top}: what it rests on (world/gravity.js)
       this.el = document.createElement('div');
       this.el.className = 'dp-char';
       this.el.dataset.char = def.id;

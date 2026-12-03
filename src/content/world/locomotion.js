@@ -27,7 +27,6 @@
       c.stop();
       c.hush();
       c.perch = null;
-      c.perchLost = false;
       c.setPos(side < 0 ? -c.w : this.vw + c.w, 0, 1);
       c.face(-side);
       c.show();

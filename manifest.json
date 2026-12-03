@@ -35,6 +35,7 @@
         "src/content/world/terrain.js",
         "src/content/world/dom-terrain.js",
         "src/content/world/locomotion.js",
+        "src/content/world/gravity.js",
         "src/vendor/rigkit-behavior.js",
         "src/content/behaviors/pair.rigkit.js",
         "src/content/behaviors/director.js",

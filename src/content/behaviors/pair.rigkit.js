@@ -1052,7 +1052,7 @@
     "from": "nap-sleep",
     "to": "nap-fall",
     "on": "event",
-    "event": "perch-lost"
+    "event": "ground-lost"
    },
    {
     "from": "nap-wake",

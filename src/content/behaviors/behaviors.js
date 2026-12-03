@@ -5,7 +5,7 @@
 // behavior format, edited in the studio's Behavior tab, built into
 // pair.rigkit.js) that rigkit's runner plays. This file supplies what only the
 // app can do, as the actions that file calls (enter, approach the pointer,
-// leap, exit...), feeds it events (visit-time, shake, return, perch-lost) and
+// leap, exit...), feeds it events (visit-time, shake, return, ground-lost) and
 // vars, and runs each scene under the Director so the break and the
 // playground can still take over. Characters only move through Locomotion
 // (run, jump, climb, fall - never float).
@@ -32,7 +32,7 @@
       this.holding = false; // the cat is clinging to the user's pointer
       this.current = null; // the scene the runner is playing on the Director: {s, priority}
       this.pending = {}; // actions that ran on, by actor (approach)
-      this.perchLostFns = []; // others who want to know (the break's question)
+      this.groundLostFns = []; // others who may take a fall (the break's question)
 
       this.doc = g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.pair;
       if (!this.doc || !g.rigkit.behavior) throw new Error('behavior/pair.json is not built (npm run art), or rigkit-behavior.js is not loaded');
@@ -42,12 +42,12 @@
         if (typeof e !== 'symbol') console.warn('[DeskPet] behavior:', this.runner.node, e); // a symbol: the Director cancelled the scene
       });
 
-      const { sensors, director, terrain } = world;
+      const { sensors, director } = world;
       sensors.on('cursor', (c) => this.onCursor(c));
       sensors.on('shake', () => this.onShake());
       sensors.on('button-click', () => this.onButtonClick());
       sensors.on('return', (e) => this.onReturn(e));
-      terrain.on(() => this.onTerrain());
+      world.gravity.onLost((c) => this.groundLost(c));
       director.onIdle = () => this.scheduleVisit();
     }
 
@@ -98,7 +98,6 @@
       this.holding = false;
       for (const c of this.chars) {
         c.perch = null;
-        c.perchLost = false;
         c.gazeLock = false;
         c.hush();
       }
@@ -329,11 +328,7 @@
             c.perch = null;
             return;
           }
-          // On the floor: nothing to tie to (the floor stays put).
-          // The nap spot as a fallback, if it is still there and under the feet.
-          const nap = this.napAt && W.terrain.platforms.find((q) => q.id === this.napAt.id);
-          const p = W.terrain.standingOn(c.x, c.y) || (nap && c.x >= nap.x1 - 4 && c.x <= nap.x2 + 4 && Math.abs(nap.top - c.y) <= 12 ? nap : null);
-          if (p) this.perchOn(c, p);
+          W.gravity.settle(c); // gravity notes it for everyone anyway; this just does it now
         },
         airFall: (a, { actor: c }) => this.airFall(s(), c),
       };
@@ -496,18 +491,10 @@
       return terrain.platforms.find((p) => p.x2 - p.x1 >= cat.w * 1.6 && p.top >= 90 && p.top <= this.vh - cat.h - 24) || null;
     }
 
-    // Tie a character to the surface it is on, so it rides along when that
-    // surface moves (see onTerrain).
-    perchOn(c, p) {
-      c.perch = { rectId: p.rectId, kind: p.kind, dx: c.x - p.rect.left, top: p.rect.top };
-      c.perchLost = false;
-    }
-
     // The old cartoon rule: you don't fall until you look down.
     async airFall(s, c) {
       const { loco } = this.w;
       c.perch = null;
-      c.perchLost = false;
       c.hush();
       c.gazeLock = true;
       try {
@@ -532,44 +519,20 @@
       }
     }
 
-    // Surfaces changed (a window was dragged, the page scrolled). Perched
-    // characters ride along sideways and upward; if their surface drops away
-    // or disappears, they are left standing on nothing.
-    onTerrain() {
-      const { terrain } = this.w;
-      let lost = false;
-      for (const c of this.chars) {
-        const perch = c.perch;
-        if (!perch) continue;
-        if (perch.kind === 'ledge') {
-          // Seen ledges have no identity; it is still there if one is under the feet.
-          const p = terrain.standingOn(c.x, c.y);
-          if (!p) {
-            c.perch = null;
-            c.perchLost = true;
-            lost = true;
-          }
-          continue;
-        }
-        const r = terrain.rect(perch.rectId);
-        if (!r || r.top - perch.top > 14) {
-          c.perch = null;
-          c.perchLost = true;
-          lost = true;
-        } else {
-          perch.top = r.top;
-          c.setPos(r.left + perch.dx, this.vh - r.top);
-        }
-      }
-      if (!lost) return;
-      // Asleep up there? The "nap-sleep" node falls. Asking about a break up
-      // there? break.json hears it too.
-      if (this.running) this.runner.event('perch-lost');
-      for (const fn of this.perchLostFns) fn();
+    // Gravity: the ground under c went away. The scene playing may take the
+    // fall ("ground-lost" in its graph, with the character's name as the var
+    // "event"); if none does, c just falls (world/gravity.js). -> taken?
+    groundLost(c) {
+      const name = c === this.w.cat ? 'cat' : 'mouse';
+      let taken = false;
+      if (this.running && this.current && this.runner.event('ground-lost', name)) taken = true;
+      for (const fn of this.groundLostFns) if (fn(name)) taken = true;
+      return taken;
     }
 
-    onPerchLost(fn) {
-      this.perchLostFns.push(fn);
+    // fn(actorName) -> true if it takes the fall.
+    onGroundLost(fn) {
+      this.groundLostFns.push(fn);
     }
 
     // ---- reactions ---------------------------------------------------------

@@ -10,7 +10,8 @@
 // The question itself - from the cat on the button to the answer - is
 // behavior/break.json (edited in the studio's Behavior tab), played by
 // rigkit's runner inside this break's scene: its "ask" action holds up the
-// sign, perch-lost reaches it when the window underneath moves away, and the
+// sign, ground-lost reaches it when the window underneath moves away (if no
+// edge takes it, gravity just drops the cat, sign and all), and the
 // first priority-0 node it gets to ends it, with the var "answer".
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
@@ -41,7 +42,7 @@
       world.sensors.on('return', (e) => {
         if (e.wasHidden) this.onReturn();
       });
-      world.behaviors.onPerchLost(() => this.runner && this.runner.event('perch-lost'));
+      world.behaviors.onGroundLost((name) => !!this.runner && this.runner.event('ground-lost', name));
     }
 
     get active() {
@@ -139,7 +140,7 @@
           cat.gazeLock = false;
           cat.clinging = false;
           cat.perch = null;
-          cat.perchLost = false;
+          this.w.gravity.release(cat);
           this.hanging = false;
           if (cat.zoom !== 1) cat.setPos(cat.x, 0, 1);
           this.st = null;
@@ -455,6 +456,8 @@
         await s.move(cat, loc.x, cat.y - 34, { duration: 140, ease: 'in' });
       }
       cat.lookAt(loc.x, loc.y);
+      // The window is about to go: this scene drops the cat itself.
+      this.w.gravity.hold(cat);
       cat.setState('press');
       sfx.play('click');
       await s.wait(650);
@@ -465,6 +468,7 @@
       const hung = this.hanging;
       this.hanging = false;
       if (!res || !res.ok) {
+        this.w.gravity.release(cat); // the window stayed
         await this.say(s, res && res.hint);
         if (hung) await loco.fall(s, cat);
         await loco.descend(s, cat);
@@ -472,6 +476,7 @@
       }
       if (hung) await loco.fall(s, cat); // let go
       else await behaviors.airFall(s, cat); // the floor just left
+      this.w.gravity.release(cat);
       await loco.descend(s, cat);
       return true;
     }

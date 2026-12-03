@@ -16,6 +16,7 @@
     world.sensors = new DP.Sensors(world.stage.host, { external: !!DP.desktop });
     world.terrain = new DP.Terrain();
     world.loco = new DP.Locomotion(world);
+    world.gravity = new DP.Gravity(world); // nobody stands on nothing
     // Extension: page elements are the terrain. (Desktop feeds windows instead.)
     if (!DP.desktop) world.domTerrain = new DP.DomTerrain(world.terrain);
     world.director = new DP.Director();

@@ -133,7 +133,7 @@ To check it boots without touching any windows: `DESKPET_SMOKE=/tmp/deskpet npm 
 
 After editing code, press the reload icon on the extension's card and reload the page.
 
-In a page, the terrain is the page itself: buttons, inputs, images, videos, headings, tables and code blocks that are at least 90px wide. Scrolling moves the terrain, so scrolling a napping cat's perch away drops it.
+In a page, the terrain is the page itself: buttons, inputs, images, videos, headings, tables and code blocks that are at least 90px wide. Scrolling moves the terrain, and there is gravity: a character resting on something rides along when it moves up or sideways, and falls when it drops away or disappears (napping, asking about a break, or just standing there).
 
 ### Try the pet code without installing
 
@@ -177,6 +177,7 @@ src/
       terrain.js           layers of rectangles → platforms to stand on
       dom-terrain.js       extension: page elements → terrain
       locomotion.js        run / jump / climb / fall, and the hop-by-hop route planner
+      gravity.js           what each resting character stands on: ride along, or fall when it goes (ground-lost)
     behaviors/           LOGIC
       director.js          runs one prioritised, cancellable routine at a time
       behaviors.js         runs behavior/pair.json and supplies its actions (enter, approach, leap, exit...)
@@ -228,7 +229,7 @@ Each character has two views: a **front view** for acting (idle, reactions, exer
 ### Adding things
 
 - *An exercise:* add an entry to `shared/exercises.js`, a state **at the end of** `states.js` (Rive files refer to states by position), a pose for it in rigkit's biped preset (`rigkit/js/presets/biped/poses.js`, then bump the pin in `package.json`) or in a `poses` override in `rigkit.config.js`, `npm run art`, and a default in `settings.js`.
-- *A scene:* the drop-in visits (hello, chase, wrong mouse, nap, welcome back, scared) are [behavior/pair.json](behavior/pair.json), a state machine in rigkit's behavior format. Edit it in the studio's **Behavior** tab (`npm run studio`, then *project: pair*): add a node with its steps (states, waits and the app's actions), connect it with edges (an event, a timer, done, with conditions and weights), preview it, and Save. `npm run art` builds it into `src/content/behaviors/pair.rigkit.js`. A new kind of move the app has to do goes in `actions()` in `behaviors.js` and is declared under `behavior.actions` in rigkit.config.js. The break's question is [behavior/break.json](behavior/break.json) (*project: break*): its `ask` node ties the cat to the window it stands on (`perch`), holds up the sign (`ask`, whose result goes in the var `answer`), and the first priority-0 node it reaches (`answered`) hands the answer back to `break-sequence.js`. A `perch-lost` event edge out of `ask` is how the cat can react to the window moving away under it. The rest of the break and the playground are still scripted in code.
+- *A scene:* the drop-in visits (hello, chase, wrong mouse, nap, welcome back, scared) are [behavior/pair.json](behavior/pair.json), a state machine in rigkit's behavior format. Edit it in the studio's **Behavior** tab (`npm run studio`, then *project: pair*): add a node with its steps (states, waits and the app's actions), connect it with edges (an event, a timer, done, with conditions and weights), preview it, and Save. `npm run art` builds it into `src/content/behaviors/pair.rigkit.js`. A new kind of move the app has to do goes in `actions()` in `behaviors.js` and is declared under `behavior.actions` in rigkit.config.js. The break's question is [behavior/break.json](behavior/break.json) (*project: break*): its `ask` node holds up the sign (`ask`, whose result goes in the var `answer`), and the first priority-0 node it reaches (`answered`) hands the answer back to `break-sequence.js`. *Gravity* (`src/content/world/gravity.js`) applies everywhere: when the ground under a resting character goes, the scene playing gets the event `ground-lost` (the character's name is the var `event`). One edge is enough to react to it, from the node (like `nap-sleep → nap-fall`) or from `*` into a higher-priority node for any node. If no edge takes it, the character just falls, lands and carries on. The rest of the break and the playground are still scripted in code.
 
 ## Known limits
 

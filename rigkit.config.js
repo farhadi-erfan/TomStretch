@@ -59,7 +59,7 @@ module.exports = {
       fall: { actor: true, doc: 'drop to whatever is underneath' },
       scurry: { actor: true, params: { pace: { type: 'number', min: 0.2, max: 3 } }, doc: 'drop down and run off ahead' },
       toNapSpot: { actor: true, doc: 'climb up to a ledge or window top to nap on; true if it got there' },
-      perch: { actor: true, params: { on: { type: 'boolean', required: true } }, doc: 'ride along with the surface it is on (or stop)' },
+      perch: { actor: true, params: { on: { type: 'boolean', required: true } }, doc: 'note the surface it stands on now (gravity does this for everyone at rest anyway, so it rides along and ground-lost comes when it goes)' },
       airFall: { actor: true, doc: 'the surface left: hang in the air, look around, look down, wave, fall' },
       ask: { actor: true, params: { text: 'string' }, doc: 'break.json only: hold up the "Take a break?" sign (text replaces the question) and wait for Yes / Snooze / No; its result is start, snooze or skip (snooze after 3 minutes unanswered). Leaving the node takes the sign down' },
     },
@@ -67,7 +67,7 @@ module.exports = {
       'visit-time': 'time for a drop-in visit (the "Drop by" setting paces it)',
       shake: 'the user shook the pointer',
       return: 'the user came back after being away',
-      'perch-lost': 'the surface a perched character was on moved away (perch on: true ties it to one)',
+      'ground-lost': 'the ground under a character went away (a window moved down or closed, the page scrolled); its name (cat, mouse) is the var "event". Goes to the scene playing; if no edge takes it, the character just falls and carries on',
     },
     vars: {
       helloReady: 'boolean', // the first visit can open with the hello (pointer gag on, pointer seen)

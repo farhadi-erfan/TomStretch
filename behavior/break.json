@@ -1,0 +1,18 @@
+{
+  "rigkit-behavior": 1,
+  "actors": ["cat", "mouse"],
+  "start": "ask",
+  "vars": { "answer": "" },
+  "nodes": {
+    "ask": { "priority": 1, "group": "ask", "steps": [
+      { "do": "action", "action": "perch", "actor": "cat", "args": { "on": true } },
+      { "do": "action", "action": "sfx", "args": { "sound": "chime" } },
+      { "do": "wait", "ms": 500 },
+      { "do": "action", "action": "ask", "actor": "cat", "as": "answer" }
+    ] },
+    "answered": { "priority": 0, "steps": [] }
+  },
+  "edges": [
+    { "from": "ask", "to": "answered", "on": "done" }
+  ]
+}

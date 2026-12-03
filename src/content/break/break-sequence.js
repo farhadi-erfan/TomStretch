@@ -6,6 +6,12 @@
 //
 // Where there is no real button to stand on (the Chrome extension, Windows),
 // a red stand-in button on the floor plays its part.
+//
+// The question itself - from the cat on the button to the answer - is
+// behavior/break.json (edited in the studio's Behavior tab), played by
+// rigkit's runner inside this break's scene: its "ask" action holds up the
+// sign, perch-lost reaches it when the window underneath moves away, and the
+// first priority-0 node it gets to ends it, with the var "answer".
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
 
@@ -35,6 +41,7 @@
       world.sensors.on('return', (e) => {
         if (e.wasHidden) this.onReturn();
       });
+      world.behaviors.onPerchLost(() => this.runner && this.runner.event('perch-lost'));
     }
 
     get active() {
@@ -131,6 +138,8 @@
           this.minBtn.classList.remove('dp-show', 'dp-pressed');
           cat.gazeLock = false;
           cat.clinging = false;
+          cat.perch = null;
+          cat.perchLost = false;
           this.hanging = false;
           if (cat.zoom !== 1) cat.setPos(cat.x, 0, 1);
           this.st = null;
@@ -152,9 +161,9 @@
     }
 
     // The question, on the sign the cat holds up.
-    showChoice(plan) {
+    showChoice(plan, text) {
       const { cat, settings } = this.w;
-      cat.say('Take a break?', 0, {
+      cat.say(text || 'Take a break?', 0, {
         choices: [
           { act: 'start', label: 'Yes', primary: true, title: `${plan.map((e) => e.name).join(' + ')}, ${BREAK_SECONDS} seconds` },
           { act: 'snooze', label: 'Snooze', title: `Ask again in ${settings.snoozeMinutes} min` },
@@ -204,18 +213,9 @@
         cat.face(1);
         cat.setState('idle');
       }
-      sfx.play('chime');
-      await s.wait(500);
 
-      // 3. Take a break? Asked on the sign it holds up.
-      this.showChoice(plan);
-      const choice = await Promise.race([
-        new Promise((resolve) => (st.choose = resolve)),
-        DP.sleep(UNANSWERED_MS).then(() => 'snooze'),
-      ]);
-      st.choose = null;
-      s.check();
-      this.hideChoice();
+      // 3. Take a break? Asked on the sign it holds up (behavior/break.json).
+      const choice = await this.ask(s, plan);
 
       if (choice === 'snooze' || choice === 'skip') {
         // Snooze: ask again soon. No: skip this one; the next comes a full
@@ -232,9 +232,24 @@
         return behaviors.leaveStage(s);
       }
 
-      // 4. Stomp. The window goes, and the cat goes down with it.
-      if (real) st.minimized = await this.stompReal(s, real, perched);
-      else if (DP.desktop) {
+      // 4. Stomp. The window goes, and the cat goes down with it. If the
+      //    window moved while it asked (it fell, or rode along), it finds the
+      //    button again first.
+      if (real) {
+        const now = await send({ type: 'LOCATE_MINIMIZE' });
+        s.check();
+        const still = now && now.ok && Math.abs(now.x - real.x) < 8 && Math.abs(now.y - real.y) < 8;
+        if (still && (this.hanging || (perched && cat.y > 2))) st.minimized = await this.stompReal(s, now, perched);
+        else if (now && now.ok) {
+          if (this.hanging) {
+            cat.clinging = false;
+            this.hanging = false;
+            await loco.fall(s, cat);
+          }
+          const onTop = await this.goToButton(s, now, now.x < cat.x ? 1 : -1);
+          st.minimized = await this.stompReal(s, now, onTop);
+        } else await this.say(s, (now && now.hint) || 'Click a window first');
+      } else if (DP.desktop) {
         // No window was in front when it came: look again now.
         const again = await send({ type: 'LOCATE_MINIMIZE' });
         s.check();
@@ -280,6 +295,61 @@
       await send({ type: 'BREAK_DONE' });
       await s.wait(2400);
       await behaviors.leaveStage(s);
+    }
+
+    // ---- the question (behavior/break.json) -------------------------------------
+
+    // Plays break.json in this scene until it reaches a priority-0 node.
+    // -> 'start' | 'snooze' | 'skip'
+    async ask(s, plan) {
+      const { cat, mouse, behaviors } = this.w;
+      const doc = g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.break;
+      if (!doc) throw new Error('behavior/break.json is not built (npm run art)');
+      const actions = {
+        ...behaviors.actions(() => s),
+        ask: ({ text }, ctx) => this.askSign(plan, text, ctx.signal),
+      };
+      const r = g.rigkit.behavior(doc, { actors: { cat, mouse }, actions });
+      const prio = (n) => +((doc.nodes[n] || {}).priority) || 0;
+      const end = new Promise((resolve) => r.on('node', (n) => prio(n) <= 0 && resolve()));
+      r.on('error', (e) => {
+        if (typeof e !== 'symbol') console.warn('[DeskPet] break behavior:', r.node, e);
+      });
+      this.runner = r;
+      try {
+        r.start();
+        // A graph that never gets back to priority 0 can't hold the break forever.
+        await Promise.race([end, DP.sleep(UNANSWERED_MS + 60000)]);
+      } finally {
+        this.runner = null;
+        r.stop();
+        this.hideChoice();
+      }
+      s.check();
+      const a = r.vars.answer;
+      return a === 'start' || a === 'skip' ? a : 'snooze';
+    }
+
+    // The "ask" action: the sign, until it is answered, ignored for
+    // UNANSWERED_MS (snooze), or the node is left (null).
+    askSign(plan, text, signal) {
+      const st = this.st;
+      return new Promise((resolve) => {
+        let timer = null;
+        const done = (v) => {
+          clearTimeout(timer);
+          signal.removeEventListener && signal.removeEventListener('abort', onAbort);
+          if (st.choose === done) st.choose = null;
+          this.hideChoice();
+          resolve(v);
+        };
+        const onAbort = () => done(null);
+        if (signal.aborted) return resolve(null);
+        signal.addEventListener && signal.addEventListener('abort', onAbort);
+        timer = setTimeout(() => done('snooze'), UNANSWERED_MS);
+        st.choose = done;
+        this.showChoice(plan, text);
+      });
     }
 
     // ---- getting there -------------------------------------------------------

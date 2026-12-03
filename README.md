@@ -180,9 +180,9 @@ src/
     behaviors/           LOGIC
       director.js          runs one prioritised, cancellable routine at a time
       behaviors.js         runs behavior/pair.json and supplies its actions (enter, approach, leap, exit...)
-      pair.rigkit.js       behavior/pair.json, built by rigkit (npm run art)
+      pair.rigkit.js       behavior/*.json, built by rigkit (npm run art)
     break/
-      break-sequence.js    up to the minimize button, the question, the stomp, two exercises
+      break-sequence.js    up to the minimize button, the question (runs behavior/break.json), the stomp, two exercises
     main.js              wires it all together
   popup/                 settings UI (also the desktop app's settings window)
 desktop/                 the Electron shell
@@ -198,6 +198,7 @@ desktop/                 the Electron shell
   overlay-bridge.js        pointer, idle state and terrain → the pets; click-through toggling
 characters/              the cat and mouse, drawn in code with rigkit (draw.py → <name>.rig.json)
 behavior/pair.json       what the pair do when they drop by: a state machine (the studio's Behavior tab)
+behavior/break.json      the break's "Take a break?" question, as one (the same tab)
 rigkit.config.js         how rigkit builds them: states, options, state machine name
 art/                     build output: art/<name>.rigkit.js (the animated SVG), art/*/scene.rml
                          (Rive markup) and, with rive:export, art/*.riv
@@ -227,7 +228,7 @@ Each character has two views: a **front view** for acting (idle, reactions, exer
 ### Adding things
 
 - *An exercise:* add an entry to `shared/exercises.js`, a state **at the end of** `states.js` (Rive files refer to states by position), a pose for it in rigkit's biped preset (`rigkit/js/presets/biped/poses.js`, then bump the pin in `package.json`) or in a `poses` override in `rigkit.config.js`, `npm run art`, and a default in `settings.js`.
-- *A scene:* the drop-in visits (hello, chase, wrong mouse, nap, welcome back, scared) are [behavior/pair.json](behavior/pair.json), a state machine in rigkit's behavior format. Edit it in the studio's **Behavior** tab (`npm run studio`, then *project: pair*): add a node with its steps (states, waits and the app's actions), connect it with edges (an event, a timer, done, with conditions and weights), preview it, and Save. `npm run art` builds it into `src/content/behaviors/pair.rigkit.js`. A new kind of move the app has to do goes in `actions()` in `behaviors.js` and is declared under `behavior.actions` in rigkit.config.js. The break (`break-sequence.js`) and the playground are still scripted in code.
+- *A scene:* the drop-in visits (hello, chase, wrong mouse, nap, welcome back, scared) are [behavior/pair.json](behavior/pair.json), a state machine in rigkit's behavior format. Edit it in the studio's **Behavior** tab (`npm run studio`, then *project: pair*): add a node with its steps (states, waits and the app's actions), connect it with edges (an event, a timer, done, with conditions and weights), preview it, and Save. `npm run art` builds it into `src/content/behaviors/pair.rigkit.js`. A new kind of move the app has to do goes in `actions()` in `behaviors.js` and is declared under `behavior.actions` in rigkit.config.js. The break's question is [behavior/break.json](behavior/break.json) (*project: break*): its `ask` node ties the cat to the window it stands on (`perch`), holds up the sign (`ask`, whose result goes in the var `answer`), and the first priority-0 node it reaches (`answered`) hands the answer back to `break-sequence.js`. A `perch-lost` event edge out of `ask` is how the cat can react to the window moving away under it. The rest of the break and the playground are still scripted in code.
 
 ## Known limits
 

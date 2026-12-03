@@ -27,7 +27,7 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
 
   // The art must match the current drawings (rigkit check): art that changed
   // without `npm run art` fails the run before anything else.
-  const ROOT = path.join(__dirname, '..');
+  const ROOT = require('./project').find(app) || path.join(__dirname, '..'); // a built app: its project folder
   const check = require('child_process').spawnSync('node', [path.join(ROOT, 'node_modules', 'rigkit', 'bin', 'rigkit.js'), 'check'], { cwd: ROOT, encoding: 'utf8' });
   if (check.status !== 0) {
     console.log('[smoke] FAIL: the art is out of date or missing (rigkit check):\n' + (check.stdout || '') + (check.stderr || '') + '\nRun `npm run art`.');

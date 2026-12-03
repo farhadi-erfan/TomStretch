@@ -13,43 +13,22 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const project = require('./project');
 
 function create({ app, dialog, shell, log, logFile, onChange }) {
   let busy = false;
-  const conf = () => path.join(app.getPath('userData'), 'update.json');
-
-  const isProject = (dir) => {
-    try {
-      return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).name === 'tomstretch' && fs.existsSync(path.join(dir, 'rigkit.config.js'));
-    } catch (e) {
-      return false;
-    }
-  };
-
-  // This app's bundle (macOS): .../TomStretch.app
-  const bundle = () => path.resolve(app.getPath('exe'), '..', '..', '..');
-
-  function projectDir() {
-    if (!app.isPackaged) return path.join(__dirname, '..');
-    for (let d = path.dirname(bundle()); d !== path.dirname(d); d = path.dirname(d)) if (isProject(d)) return d;
-    try {
-      const saved = JSON.parse(fs.readFileSync(conf(), 'utf8')).project;
-      if (saved && isProject(saved)) return saved;
-    } catch (e) {
-      /* not chosen yet */
-    }
-    return null;
-  }
+  const bundle = () => project.bundle(app);
+  const projectDir = () => project.find(app);
 
   async function chooseProject() {
     const r = await dialog.showOpenDialog({ title: 'Where is your TomStretch project folder?', properties: ['openDirectory'] });
     if (r.canceled || !r.filePaths[0]) return null;
     const dir = r.filePaths[0];
-    if (!isProject(dir)) {
+    if (!project.isProject(dir)) {
       dialog.showErrorBox('Not a TomStretch project', `${dir} has no TomStretch package.json and rigkit.config.js.`);
       return null;
     }
-    fs.writeFileSync(conf(), JSON.stringify({ project: dir }));
+    project.remember(app, dir);
     return dir;
   }
 

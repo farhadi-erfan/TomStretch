@@ -12,8 +12,9 @@
 //                    Then the cloud clears and Tom plays it out twice.
 //   A saved drawing -> Tom comes back with it and plays a few more times.
 //
-// Runs from source only for now: it needs rigkit (a dev dependency) and API
-// keys in TomStretch/.env. (Later this can move to a server.)
+// It needs rigkit (a dev dependency) and API keys in TomStretch/.env, so a
+// built app uses the project folder it was built from (desktop/project.js),
+// as Update from project does. (Later this can move to a server.)
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -23,12 +24,15 @@ const keysLib = require('./keys');
 const planner = require('./planner');
 const { toRig } = require('./asset');
 const { Store } = require('./store');
+const project = require('../project');
 
-const ROOT = path.join(__dirname, '..', '..');
 const NOTE = { w: 420, h: 620 };
 
 function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange }) {
   const store = new Store(app);
+  // The project folder (rigkit, the build worker, .env); null if a built app can't find it.
+  const root = () => project.find(app);
+  const loadKeys = () => keysLib.load(app, root());
   let note = null;
   let busy = false;
   const send = (msg) => {
@@ -45,7 +49,8 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
 
   // Can it run here? -> null, or why not.
   function blocker(keys) {
-    if (app.isPackaged) return 'The playground runs from source for now (it builds its art with rigkit).';
+    const ROOT = root();
+    if (!ROOT) return "Can't find the TomStretch project folder: use Update from project once to choose it.";
     if (!fs.existsSync(path.join(ROOT, 'node_modules', 'rigkit'))) return 'rigkit is missing: run `npm install` in the TomStretch folder.';
     if (!keysLib.planner(keys)) return 'Add OPENAI_API_KEY or GEMINI_API_KEY to TomStretch/.env.';
     return null;
@@ -59,7 +64,7 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
   }
 
   function openNote() {
-    const keys = keysLib.load(app);
+    const keys = loadKeys();
     const why = blocker(keys);
     if (why) return { ok: false, reason: why };
     if (busy) return { ok: false, reason: 'Tom is still busy with the last drawing.' };
@@ -100,7 +105,7 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
 
   ipcMain.handle('pg-submit', async (e, d) => {
     if (busy) return { ok: false, reason: 'busy' };
-    const keys = keysLib.load(app);
+    const keys = loadKeys();
     const why = blocker(keys);
     if (why) return { ok: false, reason: why };
     if (!d || !Array.isArray(d.strokes) || !d.strokes.length) return { ok: false, reason: 'Draw something first.' };
@@ -153,12 +158,15 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
 
   // Runs build-worker.js in its own process. -> its result, or throws.
   function build(job) {
+    const ROOT = root();
+    if (!ROOT) return Promise.reject(new Error("can't find the TomStretch project folder"));
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tomstretch-pg-'));
     const jobFile = path.join(tmp, 'job.json');
     const resultFile = path.join(tmp, 'result.json');
     fs.writeFileSync(jobFile, JSON.stringify({ root: ROOT, out: store.root, ...job }));
     return new Promise((resolve, reject) => {
-      const child = spawn(process.execPath, [path.join(__dirname, 'build-worker.js'), jobFile, resultFile], {
+      // The project's copy of the worker: a built app's own is inside app.asar.
+      const child = spawn(process.execPath, [path.join(ROOT, 'desktop', 'playground', 'build-worker.js'), jobFile, resultFile], {
         cwd: ROOT,
         env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -233,7 +241,7 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange })
   }
 
   function status() {
-    const keys = keysLib.load(app);
+    const keys = loadKeys();
     return { blocked: blocker(keys), planner: keysLib.planner(keys), busy };
   }
 

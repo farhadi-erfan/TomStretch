@@ -1,7 +1,8 @@
 // API keys for the playground, read from a .env file and never written,
 // logged or sent anywhere but the provider they belong to.
-//   from source:  <project>/.env (git-ignored, left out of the installers)
-//   any build:    <userData>/.env
+//   <project>/.env  the project folder (git-ignored, left out of the installers);
+//                   a built app's is the folder it was built from, if found
+//   <userData>/.env any build
 // The environment wins over the files. Only these names are read.
 'use strict';
 const fs = require('fs');
@@ -27,9 +28,9 @@ function parse(file) {
 }
 
 // {OPENAI_API_KEY, GEMINI_API_KEY, ...}: whatever is set, nothing else.
-function load(app) {
+function load(app, root = app.isPackaged ? null : path.join(__dirname, '..', '..')) {
   const files = [path.join(app.getPath('userData'), '.env')];
-  if (!app.isPackaged) files.unshift(path.join(__dirname, '..', '..', '.env'));
+  if (root) files.unshift(path.join(root, '.env'));
   const keys = {};
   for (const f of files) Object.assign(keys, parse(f), keys);
   for (const n of NAMES) if (process.env[n]) keys[n] = process.env[n];

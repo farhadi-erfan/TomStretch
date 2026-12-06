@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "rigkit": { "command": "npx", "args": ["rigkit", "mcp", "."] }
+  }
+}

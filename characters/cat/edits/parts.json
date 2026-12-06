@@ -88,19 +88,17 @@
     "pant|mPant",
     "front|head-3",
     "front|sweat",
-    "front|armL",
-    "front|foreL",
-    "front|armR",
-    "front|foreR",
     "front|legL",
     "front|shinL",
     "front|legR",
     "front|shinR",
+    "front|armR",
+    "front|foreR",
+    "front|armL",
+    "front|foreL",
     "side|sTail",
     "side|sLegF",
     "side|sShinF",
-    "side|sLegN",
-    "side|sShinN",
     "side|sArmF",
     "side|sForeF",
     "side|sTorso",
@@ -113,7 +111,20 @@
     "flat|smFlat",
     "open|smOpen",
     "side|sHead-3",
+    "side|sLegN",
+    "side|sShinN",
     "side|sArmN",
     "side|sForeN"
-  ]
+  ],
+  "drawRules": {
+    "armL": {
+      "above": "legR"
+    },
+    "armR": {
+      "above": "legR"
+    },
+    "sArmN": {
+      "above": "sLegN"
+    }
+  }
 }

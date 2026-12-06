@@ -89,6 +89,16 @@
   </label>
 </section>
 
+<section class="desktop-only content">
+  <h2>Content</h2>
+  <div class="modes" role="radiogroup" aria-label="Content channel">
+    <label title="What everyone gets"><input type="radio" name="channel" value="stable"><span>Stable</span></label>
+    <label title="Try what the studio published before it goes to everyone"><input type="radio" name="channel" value="beta"><span>Beta</span></label>
+  </div>
+  <p id="contentStatus" class="hint" role="status"></p>
+  <button id="contentCheck">Check for new content</button>
+</section>
+
 <section class="desktop-only">
   <button id="update" title="Build your studio edits into the app, rebuild it from the project folder and reopen it">Update from project</button>
   <button id="quit">Quit TomStretch</button>

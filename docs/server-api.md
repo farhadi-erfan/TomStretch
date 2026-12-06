@@ -11,18 +11,27 @@ All bodies are JSON. Errors are `{"reason": "<a sentence the app can show>"}` wi
 
 ## Content packs
 
-`GET /api/content/latest?app=<app version>&have=<pack version>`
+`GET /api/content/latest?channel=<stable|beta>&app=<app version>&have=<pack version>`
 
-- `204`: there's nothing newer than `have` that this app can use.
+There are two channels:
+- `stable`: built from TomStretch's `main`; what everyone gets.
+- `beta`: what the studio publishes from its draft branch, to try before merging. The app's Content setting picks it.
+
+Merging the draft PR into `main` produces the next stable pack. To roll back, publish an earlier `main` under a new stable version.
+
+The app keeps the last pack of each channel and asks again every 6 hours on stable, every 2 minutes on beta, or when the user chooses "Check for new content".
+
+- `204`: there's nothing newer than `have` on that channel that this app can use.
 - `200`: a signed envelope, `{"pack": "<pack JSON as text>", "sig": "<base64 Ed25519 signature over that text, UTF-8>"}`.
 
-The pack is `{format: 1, version, minApp, created, note, art: {cat, mouse}, behaviors: {pair, break}}`.
-`tools/content-pack.js` makes and signs one (`make(root, {version})`, then `sign(text, key)`).
+The pack is `{format: 1, channel, version, minApp, created, note, art: {cat, mouse}, behaviors: {pair, break}}`.
+`tools/content-pack.js` makes and signs one (`make(root, {version, channel})`, then `sign(text, key)`).
 
 The app only accepts a pack that:
 - is signed with the server's key (the public half is in `desktop/content.js`);
+- names the channel it was asked for, so a beta pack can't be served as stable;
 - has `minApp` ≤ the app's version;
-- has a `version` greater than the pack it already has.
+- has a `version` greater than the pack it already has on that channel.
 
 To roll back, publish the old content under a new version number.
 

@@ -126,7 +126,9 @@ function create({ app, dialog, shell, log, logFile, onChange }) {
       if (busy) return 'Updating…';
       return app.isPackaged ? 'Update from project' : 'Update (rebuild art and restart)';
     },
-    available: () => !app.isPackaged || process.platform === 'darwin',
+    // Only where the project is (development): everyone else gets content
+    // packs (the Content menu) and new app downloads.
+    available: () => (!app.isPackaged || process.platform === 'darwin') && !!projectDir(),
   };
 }
 

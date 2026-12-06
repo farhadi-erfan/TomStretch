@@ -116,6 +116,31 @@
   }
   if ($('quit')) $('quit').addEventListener('click', () => send({ type: 'QUIT' }));
 
+  // Desktop: the content channel (desktop/content.js): stable, or beta to try
+  // what the studio published first.
+  if ($('contentCheck') && document.body.classList.contains('desktop')) {
+    const showContent = async () => {
+      const st = (await send({ type: 'CONTENT_STATUS' })) || {};
+      for (const r of document.querySelectorAll('input[name="channel"]')) r.checked = r.value === st.channel;
+      $('contentStatus').textContent = st.using ? `Using ${st.using}.` : '';
+    };
+    for (const r of document.querySelectorAll('input[name="channel"]'))
+      r.addEventListener('change', async () => {
+        await send({ type: 'CONTENT_CHANNEL', channel: r.value });
+        showContent();
+      });
+    $('contentCheck').addEventListener('click', async () => {
+      $('contentCheck').disabled = true;
+      $('contentStatus').textContent = 'Checking…';
+      const r = (await send({ type: 'CONTENT_CHECK' })) || {};
+      $('contentCheck').disabled = false;
+      await showContent();
+      if (!r.version) $('contentStatus').textContent += ' Nothing newer.';
+    });
+    addEventListener('focus', showContent);
+    showContent();
+  }
+
   // Desktop: rebuild the app with the studio's edits (desktop/updater.js).
   if ($('update') && document.body.classList.contains('desktop')) {
     const showUpdate = async () => {

@@ -2,7 +2,7 @@
 // Makes a content pack (see src/content/content-pack.js and desktop/content.js)
 // from this project's built art and behaviors (npm run art first):
 //
-//   node tools/content-pack.js --version 3 [--min-app 0.11.0] [--key signing.pem] [--out pack.json]
+//   node tools/content-pack.js --version 3 [--channel stable|beta] [--min-app 0.11.0] [--key signing.pem] [--out pack.json]
 //
 // With --key (an Ed25519 private key) it writes the signed envelope the server
 // hands out, {pack, sig}; without, the bare pack for the server to sign.
@@ -14,6 +14,7 @@ const crypto = require('crypto');
 
 const FORMAT = 1;
 const MIN_APP = '0.11.0'; // the first app that reads packs
+const CHANNELS = ['stable', 'beta']; // stable: built from main; beta: a draft branch, to try first
 
 // The built files are browser scripts that hang their data on globalThis.rigkit.
 function loadBuilt(root) {
@@ -37,11 +38,12 @@ function loadBuilt(root) {
 }
 
 // -> the pack's text (what gets signed, byte for byte).
-function make(root, { version, minApp = MIN_APP, note = '' } = {}) {
+function make(root, { version, channel = 'stable', minApp = MIN_APP, note = '' } = {}) {
   if (!Number.isInteger(version) || version < 1) throw new Error('version must be a whole number from 1');
+  if (!CHANNELS.includes(channel)) throw new Error(`channel must be ${CHANNELS.join(' or ')}`);
   const { art, behaviors } = loadBuilt(root);
   if (!Object.keys(art).length) throw new Error('no built art: run npm run art');
-  return JSON.stringify({ format: FORMAT, version, minApp, created: new Date().toISOString(), note, art, behaviors });
+  return JSON.stringify({ format: FORMAT, channel, version, minApp, created: new Date().toISOString(), note, art, behaviors });
 }
 
 // -> the signed envelope.
@@ -50,7 +52,7 @@ function sign(text, privateKeyPem) {
   return { pack: text, sig };
 }
 
-module.exports = { make, sign, loadBuilt, FORMAT, MIN_APP };
+module.exports = { make, sign, loadBuilt, FORMAT, MIN_APP, CHANNELS };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
@@ -59,7 +61,7 @@ if (require.main === module) {
     return i >= 0 ? args[i + 1] : undefined;
   };
   try {
-    const text = make(path.resolve(__dirname, '..'), { version: parseInt(opt('version'), 10), minApp: opt('min-app') || MIN_APP, note: opt('note') || '' });
+    const text = make(path.resolve(__dirname, '..'), { version: parseInt(opt('version'), 10), channel: opt('channel') || 'stable', minApp: opt('min-app') || MIN_APP, note: opt('note') || '' });
     const key = opt('key');
     const out = key ? JSON.stringify(sign(text, fs.readFileSync(key, 'utf8'))) : text;
     if (opt('out')) fs.writeFileSync(opt('out'), out);

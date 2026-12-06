@@ -32,7 +32,8 @@
       eyes: true,
       wrists: true,
     },
-    visitMinutes: 1.25, // average gap between drop-in visits; 0 = only for breaks
+    visitMinutes: 5, // average gap between drop-in visits, in minutes; 0 = only for breaks
+    settingsVersion: 2,
     cursorGag: true,
     buttonReactions: true,
     volume: 0, // 0..1, silent by default
@@ -63,6 +64,15 @@
     if (!MODES.includes(stored && stored.mode)) s.mode = stored && stored.enabled === false ? 'sleep' : 'remind';
     s.enabled = s.mode !== 'sleep';
     s.exercises = { ...DEFAULTS.exercises, ...((stored && stored.exercises) || {}) };
+    // Version 2: "Drop by" became a slider in whole minutes and its default went
+    // from 1.25 to 5 (every minute or so was too much). Settings from before
+    // that, still on the old default, move to the new one; "Often" (0.5) becomes 1.
+    if (stored && !(stored.settingsVersion >= 2)) {
+      const v = Number(stored.visitMinutes);
+      if (stored.visitMinutes === undefined || v === 1.25) s.visitMinutes = DEFAULTS.visitMinutes;
+      else if (v > 0 && v < 1) s.visitMinutes = 1;
+      s.settingsVersion = 2;
+    }
     for (const [key, [lo, hi]] of Object.entries(RANGES)) {
       const v = Number(s[key]);
       s[key] = s[key] !== null && Number.isFinite(v) && v >= lo && v <= hi ? v : DEFAULTS[key];

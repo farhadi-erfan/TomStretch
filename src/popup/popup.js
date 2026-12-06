@@ -37,6 +37,9 @@
   const NUMBERS = ['intervalMinutes', 'snoozeMinutes', 'volume', 'opacity', 'size', 'visionHz', 'visitMinutes'];
 
   for (const id of CHECKS) $(id).addEventListener('change', () => save({ [id]: $(id).checked }));
+  // "Drop by": minutes between visits on average, 0 = only for breaks.
+  const visitText = (m) => (m > 0 ? `about every ${m} min` : 'only for breaks');
+  $('visitMinutes').addEventListener('input', () => ($('visitLabel').textContent = visitText(Number($('visitMinutes').value))));
   for (const id of NUMBERS) {
     $(id).addEventListener('change', () => {
       const el = $(id);
@@ -175,6 +178,7 @@
     for (const el of document.querySelectorAll('.remind-only')) el.hidden = s.mode !== 'remind';
     for (const id of CHECKS) $(id).checked = !!s[id];
     for (const id of NUMBERS) $(id).value = s[id];
+    $('visitLabel').textContent = visitText(Number($('visitMinutes').value));
     $('visionHz').disabled = !s.visionTerrain;
     $('snooze').textContent = `Snooze ${s.snoozeMinutes} min`;
     for (const box of document.querySelectorAll('[data-exercise]')) box.checked = !!s.exercises[box.dataset.exercise];

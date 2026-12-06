@@ -14,3 +14,5 @@ __pycache__/
 characters/*/parts/
 rigkit-verify/
 rigkit-render/
+# rigkit's per-machine state (the agent bridge)
+.rigkit/

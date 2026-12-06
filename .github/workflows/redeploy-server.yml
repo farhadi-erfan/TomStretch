@@ -1,0 +1,22 @@
+# The server (tomstretch-web) runs this repo's playground code and the rigkit it
+# pins, so every change on main asks it to rebuild.
+name: Redeploy server
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask tomstretch-web to redeploy
+        env:
+          TOKEN: ${{ secrets.TOMSTRETCH_WEB_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "No TOMSTRETCH_WEB_DISPATCH_TOKEN; skipping."; exit 0; fi
+          curl -fsS -X POST https://api.github.com/repos/farhadi-erfan/tomstretch-web/dispatches \
+            -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+            -d '{"event_type":"tomstretch-main"}'

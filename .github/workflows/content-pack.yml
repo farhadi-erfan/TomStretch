@@ -1,0 +1,72 @@
+# Builds a content pack (art + behavior graphs) and hands it to the server, which
+# signs it and serves it to apps on that channel (docs/server-api.md):
+#   - every push to main that touches the content -> a stable pack
+#   - "Run workflow" on any branch, or the server's Publish (the studio's draft
+#     branch)                                       -> a beta pack (or stable, if picked)
+# The server numbers the packs; the version here is a placeholder.
+name: Content pack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'characters/**'
+      - 'src/content/**'
+      - 'rigkit.config.js'
+      - 'package-lock.json'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Channel'
+        type: choice
+        options: [beta, stable]
+        default: beta
+      note:
+        description: 'Note (shown in the admin)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: content-pack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    env:
+      CHANNEL: ${{ github.event_name == 'push' && 'stable' || inputs.channel }}
+      NOTE: ${{ github.event_name == 'push' && github.event.head_commit.message || inputs.note }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Build the art
+        run: npm run art
+
+      - name: Make the pack
+        run: node tools/content-pack.js --version 1 --channel "$CHANNEL" --out pack.json
+
+      - name: Upload to the server
+        env:
+          PACK_UPLOAD_TOKEN: ${{ secrets.PACK_UPLOAD_TOKEN }}
+          SERVER: ${{ vars.TOMSTRETCH_SERVER || 'https://tomstretch.erfanfarhadi.com' }}
+        run: |
+          if [ -z "$PACK_UPLOAD_TOKEN" ]; then echo "::warning::PACK_UPLOAD_TOKEN is not set; pack built but not uploaded."; exit 0; fi
+          node -e '
+            const fs = require("fs");
+            const body = { channel: process.env.CHANNEL, branch: process.env.GITHUB_REF_NAME, commit: process.env.GITHUB_SHA,
+              note: String(process.env.NOTE || "").split("\n")[0].slice(0, 200), pack: fs.readFileSync("pack.json", "utf8") };
+            fs.writeFileSync("body.json", JSON.stringify(body));'
+          curl -fsS --retry 3 --retry-all-errors -X POST "$SERVER/admin/api/packs" \
+            -H "Authorization: Bearer $PACK_UPLOAD_TOKEN" -H "Content-Type: application/json" \
+            --data-binary @body.json
+          echo
+

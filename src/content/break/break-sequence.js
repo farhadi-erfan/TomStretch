@@ -304,12 +304,12 @@
     // -> 'start' | 'snooze' | 'skip'
     async ask(s, plan) {
       const { cat, mouse, behaviors } = this.w;
-      const doc = g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.break;
-      if (!doc) throw new Error('behavior/break.json is not built (npm run art)');
       const actions = {
         ...behaviors.actions(() => s),
         ask: ({ text }, ctx) => this.askSign(plan, text, ctx.signal),
       };
+      const doc = DP.content ? DP.content.pick('break', actions) : g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.break;
+      if (!doc) throw new Error('behavior/break.json is not built (npm run art)');
       const r = g.rigkit.behavior(doc, { actors: { cat, mouse }, actions });
       const prio = (n) => +((doc.nodes[n] || {}).priority) || 0;
       const end = new Promise((resolve) => r.on('node', (n) => prio(n) <= 0 && resolve()));

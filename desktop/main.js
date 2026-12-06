@@ -201,6 +201,20 @@ const handlers = {
 
 let playground = null;
 
+// ---- Content packs (content.js): new art and behaviors from the studio ------
+
+let content = null;
+let contentReload = false; // a new pack waits for the pets to be off stage
+// The preload asks for it synchronously, so it's there before the overlay's scripts run.
+ipcMain.on('content-pack', (e) => {
+  const c = content && overlay && e.sender === overlay.webContents ? content.current() : null;
+  e.returnValue = c ? c.text : null;
+});
+function reloadForContent() {
+  contentReload = false;
+  if (overlayLive()) overlay.webContents.reload();
+}
+
 ipcMain.handle('message', (e, msg) => (msg && handlers[msg.type] ? handlers[msg.type](msg) : null));
 // Character art files (assets/rive/*.riv). Only that folder, only by file name.
 ipcMain.handle('read-asset', (e, name) => {
@@ -283,6 +297,7 @@ let streamFailed = false;
 ipcMain.on('on-stage', (e, on) => {
   if (!overlay || e.sender !== overlay.webContents) return;
   petsOnStage = !!on;
+  if (!petsOnStage && contentReload) return reloadForContent();
   if (petsOnStage) scanSoon(0);
   else updateVision(); // slow the stream down
 });
@@ -640,12 +655,20 @@ app.whenReady().then(() => {
     screen,
     log,
     overlay: () => (overlayLive() ? overlay : null),
+    contentVersion: () => (content && content.current() ? content.current().version : 0),
     onChange: () => {
       buildTrayMenu();
       if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('message', { type: 'PLAYGROUND_CHANGED' });
     },
   });
   updater = require('./updater').create({ app, dialog, shell, log, logFile, onChange: () => buildTrayMenu() });
+  content = require('./content').create({
+    app,
+    log,
+    // Swap it in when nobody would see the overlay reload.
+    onNew: () => (petsOnStage ? (contentReload = true) : reloadForContent()),
+  });
+  if (!process.env.DESKPET_SMOKE) content.start();
   createOverlay();
   createTray();
   if (process.env.DESKPET_UPDATE_NOW) {

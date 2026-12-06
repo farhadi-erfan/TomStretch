@@ -70,8 +70,9 @@
   async function renderPlayground() {
     if (!window.deskpetBridge) return;
     const st = (await send({ type: 'PLAYGROUND_STATUS' })) || {};
-    $('pgNew').disabled = !!st.blocked || st.busy;
-    $('pgStatus').textContent = st.blocked || (st.busy ? 'Tom is busy with a drawing…' : '');
+    $('pgNew').disabled = !!st.blocked || st.busy || st.left === 0;
+    const left = typeof st.left === 'number' ? (st.left === 0 ? "That's today's drawings. Come back tomorrow!" : `${st.left} drawing${st.left === 1 ? '' : 's'} left today`) : '';
+    $('pgStatus').textContent = st.blocked || (st.busy ? 'Tom is busy with a drawing…' : left);
     const list = (await send({ type: 'PLAYGROUND_LIST' })) || [];
     const ul = $('pgList');
     ul.textContent = '';

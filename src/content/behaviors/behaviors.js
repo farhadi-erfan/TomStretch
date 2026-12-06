@@ -34,9 +34,11 @@
       this.pending = {}; // actions that ran on, by actor (approach)
       this.groundLostFns = []; // others who may take a fall (the break's question)
 
-      this.doc = g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.pair;
+      const actions = this.actions();
+      // A content pack's copy, unless it needs an action this app lacks (content-pack.js).
+      this.doc = DP.content ? DP.content.pick('pair', actions) : g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.pair;
       if (!this.doc || !g.rigkit.behavior) throw new Error('behavior/pair.json is not built (npm run art), or rigkit-behavior.js is not loaded');
-      this.runner = g.rigkit.behavior(this.doc, { actors: { cat: world.cat, mouse: world.mouse }, actions: this.actions() });
+      this.runner = g.rigkit.behavior(this.doc, { actors: { cat: world.cat, mouse: world.mouse }, actions });
       this.runner.on('node', (name) => this.onNode(name));
       this.runner.on('error', (e) => {
         if (typeof e !== 'symbol') console.warn('[DeskPet] behavior:', this.runner.node, e); // a symbol: the Director cancelled the scene

@@ -1,0 +1,18 @@
+# rigkit verify on GitHub's runners: builds the art, renders every state's frames
+# in headless Chrome and compares them with rigkit-baseline/ (made with
+# `npx rigkit verify --every 30 --save-baseline`; re-save and commit it when a
+# change to the art is meant). The report is the run's "rigkit-verify" artifact.
+name: Verify art
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: farhadi-erfan/rigkit/.github/workflows/rigkit-verify.yml@main
+    with:
+      args: --every 30

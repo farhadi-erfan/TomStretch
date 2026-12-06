@@ -12,3 +12,5 @@ __pycache__/
 
 # rigkit editor parts (python3 characters/<name>/draw.py --parts)
 characters/*/parts/
+rigkit-verify/
+rigkit-render/

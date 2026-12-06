@@ -126,5 +126,8 @@
     "sArmN": {
       "above": "sLegN"
     }
+  },
+  "parents": {
+    "sTail": "sTorso"
   }
 }

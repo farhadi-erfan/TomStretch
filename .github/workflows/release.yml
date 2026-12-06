@@ -3,7 +3,7 @@
 #   - main gets a package.json version that has no release yet (bump the
 #     version in a PR; merging it releases v<version>), or
 #   - a version tag is pushed (git tag v0.1.0 && git push origin v0.1.0).
-# The CI checks (ci.yml) run first: no installers from stale Rive art.
+# The CI checks (ci.yml) run first: no installers from stale art.
 name: Release
 
 on:
@@ -39,7 +39,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-  # The same checks as CI (ci.yml): no installers from stale Rive art.
+  # The same checks as CI (ci.yml): no installers from stale art.
   check:
     needs: version
     if: needs.version.outputs.tag != ''

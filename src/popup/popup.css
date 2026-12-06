@@ -37,6 +37,9 @@ input[type="checkbox"] { accent-color: var(--accent); margin-top: 2px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .desktop-only { display: none; }
 body.desktop .desktop-only { display: flex; }
+body.desktop section.content { display: block; }
+section.content .modes { margin-top: 6px; }
+section.content p { margin: 6px 0; }
 body.desktop .ext-only { display: none; }
 body.desktop { width: auto; }
 .hint { color: var(--muted); font-size: 12px; margin: 10px 0 0; }

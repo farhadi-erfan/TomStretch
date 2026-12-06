@@ -188,6 +188,19 @@ const handlers = {
   PLAYGROUND_DELETE(msg) {
     return playground.remove(String(msg.id));
   },
+  // The content channel (content.js), from the panel.
+  CONTENT_STATUS() {
+    return { channel: contentChannel(), using: contentLabel() };
+  },
+  CONTENT_CHANNEL(msg) {
+    setContentChannel(msg.channel === 'beta' ? 'beta' : 'stable');
+    return { ok: true };
+  },
+  async CONTENT_CHECK() {
+    const version = content ? await content.check() : 0;
+    buildTrayMenu();
+    return { version };
+  },
   // "Update from project" (desktop/updater.js), from the panel.
   UPDATE_STATUS() {
     return updater ? { available: updater.available(), busy: updater.busy, label: updater.label() } : { available: false };
@@ -200,6 +213,42 @@ const handlers = {
 };
 
 let playground = null;
+
+// ---- Content packs (content.js): new art and behaviors from the studio ------
+
+let content = null;
+let contentReload = false; // a new pack waits for the pets to be off stage
+// The preload asks for it synchronously, so it's there before the overlay's scripts run.
+ipcMain.on('content-pack', (e) => {
+  const c = content && overlay && e.sender === overlay.webContents ? content.current() : null;
+  e.returnValue = c ? c.text : null;
+});
+function reloadForContent() {
+  contentReload = false;
+  if (overlayLive()) overlay.webContents.reload();
+}
+const contentChannel = () => (store.contentChannel === 'beta' ? 'beta' : 'stable');
+// Stable or beta (the menu's Content). Each keeps its own last pack, so the
+// overlay swaps right away (once the pets are off stage), then asks for newer.
+function setContentChannel(ch) {
+  if (ch === contentChannel()) return;
+  setStore({ contentChannel: ch });
+  log('content: channel', ch);
+  if (petsOnStage) contentReload = true;
+  else reloadForContent();
+  if (content) content.start(0);
+  buildTrayMenu();
+}
+async function checkContentNow() {
+  if (!content) return;
+  const v = await content.check();
+  buildTrayMenu();
+  if (!v) dialog.showMessageBox({ type: 'info', message: 'No new content', detail: `You have the newest ${contentChannel()} content (${contentLabel()}).`, buttons: ['OK'] });
+}
+function contentLabel() {
+  const c = content && content.current();
+  return c ? `${c.channel} pack ${c.version}` : "the app's own";
+}
 
 ipcMain.handle('message', (e, msg) => (msg && handlers[msg.type] ? handlers[msg.type](msg) : null));
 // Character art files (assets/rive/*.riv). Only that folder, only by file name.
@@ -283,6 +332,7 @@ let streamFailed = false;
 ipcMain.on('on-stage', (e, on) => {
   if (!overlay || e.sender !== overlay.webContents) return;
   petsOnStage = !!on;
+  if (!petsOnStage && contentReload) return reloadForContent();
   if (petsOnStage) scanSoon(0);
   else updateVision(); // slow the stream down
 });
@@ -556,6 +606,19 @@ function buildTrayMenu() {
       },
       { label: 'Settings…', click: openSettings },
       { type: 'separator' },
+      {
+        // Art and scenes from the studio (content.js): stable is what everyone
+        // gets (main); beta is what the studio published to try first.
+        label: 'Content',
+        submenu: [
+          { label: 'Stable', type: 'radio', checked: contentChannel() === 'stable', click: () => setContentChannel('stable') },
+          { label: 'Beta (try what the studio published)', type: 'radio', checked: contentChannel() === 'beta', click: () => setContentChannel('beta') },
+          { type: 'separator' },
+          { label: 'Check for new content now', click: checkContentNow },
+          { label: `Using ${contentLabel()}`, enabled: false },
+        ],
+      },
+      // Developing: this machine's project folder, straight into the app.
       { label: updater ? updater.label() : 'Update from project', enabled: !!updater && !updater.busy, visible: !!updater && updater.available(), click: () => updater.run() },
       { label: 'Show log file', click: () => shell.showItemInFolder(logFile()) },
       { label: 'Quit TomStretch', click: () => app.quit() },
@@ -640,12 +703,25 @@ app.whenReady().then(() => {
     screen,
     log,
     overlay: () => (overlayLive() ? overlay : null),
+    contentVersion: () => (content && content.current() ? content.current().version : 0),
     onChange: () => {
       buildTrayMenu();
       if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('message', { type: 'PLAYGROUND_CHANGED' });
     },
   });
   updater = require('./updater').create({ app, dialog, shell, log, logFile, onChange: () => buildTrayMenu() });
+  content = require('./content').create({
+    app,
+    log,
+    channel: contentChannel,
+    // Swap it in when nobody would see the overlay reload.
+    onNew: () => {
+      buildTrayMenu();
+      if (petsOnStage) contentReload = true;
+      else reloadForContent();
+    },
+  });
+  if (!process.env.DESKPET_SMOKE) content.start();
   createOverlay();
   createTray();
   if (process.env.DESKPET_UPDATE_NOW) {

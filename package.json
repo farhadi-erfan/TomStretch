@@ -1,6 +1,6 @@
 {
   "name": "tomstretch",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "A cat and mouse who live on your desktop, climb your windows, and nudge you to take stretch breaks.",
   "private": true,
   "main": "desktop/main.js",
@@ -12,7 +12,8 @@
     "rive:export": "rigkit build --rive",
     "art:check": "rigkit check",
     "studio": "rigkit editor .",
-    "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py"
+    "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py",
+    "pack": "node tools/content-pack.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",

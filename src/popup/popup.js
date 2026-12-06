@@ -70,8 +70,9 @@
   async function renderPlayground() {
     if (!window.deskpetBridge) return;
     const st = (await send({ type: 'PLAYGROUND_STATUS' })) || {};
-    $('pgNew').disabled = !!st.blocked || st.busy;
-    $('pgStatus').textContent = st.blocked || (st.busy ? 'Tom is busy with a drawing…' : '');
+    $('pgNew').disabled = !!st.blocked || st.busy || st.left === 0;
+    const left = typeof st.left === 'number' ? (st.left === 0 ? "That's today's drawings. Come back tomorrow!" : `${st.left} drawing${st.left === 1 ? '' : 's'} left today`) : '';
+    $('pgStatus').textContent = st.blocked || (st.busy ? 'Tom is busy with a drawing…' : left);
     const list = (await send({ type: 'PLAYGROUND_LIST' })) || [];
     const ul = $('pgList');
     ul.textContent = '';
@@ -114,6 +115,31 @@
     renderPlayground();
   }
   if ($('quit')) $('quit').addEventListener('click', () => send({ type: 'QUIT' }));
+
+  // Desktop: the content channel (desktop/content.js): stable, or beta to try
+  // what the studio published first.
+  if ($('contentCheck') && document.body.classList.contains('desktop')) {
+    const showContent = async () => {
+      const st = (await send({ type: 'CONTENT_STATUS' })) || {};
+      for (const r of document.querySelectorAll('input[name="channel"]')) r.checked = r.value === st.channel;
+      $('contentStatus').textContent = st.using ? `Using ${st.using}.` : '';
+    };
+    for (const r of document.querySelectorAll('input[name="channel"]'))
+      r.addEventListener('change', async () => {
+        await send({ type: 'CONTENT_CHANNEL', channel: r.value });
+        showContent();
+      });
+    $('contentCheck').addEventListener('click', async () => {
+      $('contentCheck').disabled = true;
+      $('contentStatus').textContent = 'Checking…';
+      const r = (await send({ type: 'CONTENT_CHECK' })) || {};
+      $('contentCheck').disabled = false;
+      await showContent();
+      if (!r.version) $('contentStatus').textContent += ' Nothing newer.';
+    });
+    addEventListener('focus', showContent);
+    showContent();
+  }
 
   // Desktop: rebuild the app with the studio's edits (desktop/updater.js).
   if ($('update') && document.body.classList.contains('desktop')) {

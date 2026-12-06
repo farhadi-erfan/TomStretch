@@ -28,6 +28,8 @@ button[hidden] { display: none; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
 .field input[type="number"] { width: 58px; }
 .field input[type="range"] { width: 150px; accent-color: var(--accent); }
+.field.visit span { display: flex; flex-direction: column; }
+.field.visit output { color: var(--muted); font-size: 12px; }
 input, select { font: inherit; color: inherit; }
 input[type="number"], select { background: var(--btn); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
 .check, .switch { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; cursor: pointer; }

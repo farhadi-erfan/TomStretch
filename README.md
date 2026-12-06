@@ -1,6 +1,6 @@
 # TomStretch — cat & mouse break buddies
 
-An animated cat and mouse who drop in on your screen. They are not there all the time: every minute or two (*Drop by* in settings: often, now and then, rarely, or only for breaks) they tear through mid-chase, nap on top of a window, or go after your pointer the way a pet would — and every 30 minutes the cat asks you to take a stretch break.
+An animated cat and mouse who drop in on your screen. They are not there all the time: every five minutes or so (the *Drop by* slider in settings: from about every minute to every 30, or all the way left for only during breaks) they tear through mid-chase, nap on top of a window, or go after your pointer the way a pet would — and every 30 minutes the cat asks you to take a stretch break.
 
 The cat ("Biscuit") is a hand-drawn blue-grey tabby with one bent ear, and the mouse ("Pip") a sand-coloured mouse with an olive scarf. Both the desktop app and the Chrome extension draw them as an animated SVG built with [rigkit](https://github.com/farhadi-erfan/rigkit). The same art is also published as Rive files, which the desktop app can use instead (**Rive art (experimental)** in the tray icon's right-click menu). Names live in `displayName` in `src/content/characters/*.js`.
 
@@ -10,7 +10,7 @@ Three modes, at the top of the settings panel (click the menu-bar icon) and in i
 | --- | --- |
 | **Sleep** | Do not disturb: no pets and no reminders until you pick another mode. |
 | **Remind me** | The usual: a stretch break every 30 minutes (*Remind me every* in settings), and visits in between as *Drop by* says. |
-| **Hang around** | No break reminders; the pets just drop by now and then, rarely (every 5 minutes or so, or less often if *Drop by* is set rarer). *Take a break now* still works. |
+| **Hang around** | No break reminders; the pets just drop by now and then, rarely (every 5 minutes or so, or less often if *Drop by* is set higher). *Take a break now* still works. |
 
 **Playground** (desktop app): click **New drawing** in the settings panel, draw something on the sticky note that appears (pencil, colours, sizes, Fill, eraser, undo; an optional title and description), and press **Bring it to life**. Tom watches you draw; then the drawing drops beside him and a dust cloud covers them while an AI plans how he'll play with it (OpenAI, or Gemini when there's no OpenAI key) and rigkit turns your drawing and his new moves into animated art. Then he plays it out: kicks the ball, sits on the chair. Your drawings stay in the panel to play again or delete. No API key is needed: TomStretch's server (tomstretch.erfanfarhadi.com) does the planning and building, a few new drawings a day per install, and the panel says how many are left. When the project folder is on this machine with rigkit and an `OPENAI_API_KEY` or `GEMINI_API_KEY` in its `.env` (as in development), it runs here instead, one AI call per drawing; `DESKPET_PLAYGROUND=remote` or `=local` picks one, and `DESKPET_SERVER` points the app at another server. [docs/server-api.md](docs/server-api.md) is what the app expects from the server.
 

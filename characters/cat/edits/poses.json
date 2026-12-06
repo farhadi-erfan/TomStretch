@@ -98,5 +98,10 @@
         ]
       }
     }
+  },
+  "idle": {
+    "switches": {
+      "mouth": "open"
+    }
   }
 }

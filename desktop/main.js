@@ -251,15 +251,6 @@ function contentLabel() {
 }
 
 ipcMain.handle('message', (e, msg) => (msg && handlers[msg.type] ? handlers[msg.type](msg) : null));
-// Character art files (assets/rive/*.riv). Only that folder, only by file name.
-ipcMain.handle('read-asset', (e, name) => {
-  if (!getSettings().riveArt) return null; // the default: rigkit's animated SVG
-  try {
-    return fs.readFileSync(path.join(__dirname, '..', 'assets', 'rive', path.basename(String(name))));
-  } catch (err) {
-    return null;
-  }
-});
 ipcMain.handle('storage-get', (e, key) => ({ [key]: store[key] }));
 ipcMain.handle('storage-set', (e, obj) => setStore(obj));
 
@@ -435,8 +426,6 @@ const webPreferences = () => ({
   preload: path.join(__dirname, 'preload.js'),
   backgroundThrottling: false,
   autoplayPolicy: 'no-user-gesture-required',
-  // From source, the pets must be drawn with Rive: no quiet SVG fallback.
-  additionalArguments: app.isPackaged ? [] : ['--deskpet-strict-art'],
 });
 
 function createOverlay() {
@@ -595,15 +584,6 @@ function buildTrayMenu() {
       { label: 'Hang around (no reminders)', type: 'radio', checked: s.mode === 'roam', click: () => saveSettings({ mode: 'roam' }) },
       { type: 'separator' },
       { label: 'Climb on things inside windows', type: 'checkbox', checked: s.visionTerrain, click: (item) => saveSettings({ visionTerrain: item.checked }) },
-      {
-        label: 'Rive art (experimental)',
-        type: 'checkbox',
-        checked: s.riveArt,
-        click: (item) => {
-          saveSettings({ riveArt: item.checked });
-          if (overlay) overlay.webContents.reload();
-        },
-      },
       { label: 'Settings…', click: openSettings },
       { type: 'separator' },
       {

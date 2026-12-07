@@ -31,7 +31,7 @@
     }
 
     addCharacter(def) {
-      return new DP.Character(def, this.el, DP.rendererFor ? DP.rendererFor(def) : undefined);
+      return new DP.Character(def, this.el);
     }
 
     // A little starburst at a viewport point.

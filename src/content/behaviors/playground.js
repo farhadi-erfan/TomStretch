@@ -15,7 +15,6 @@
   // Extra states for Tom (the playground's moves): [{name, view, mouth}].
   function addStates(list) {
     for (const st of list || []) DP.STATES[st.name] = { view: st.view, mouth: st.mouth };
-    if (DP.RIVE_STATE_IDS) DP.RIVE_STATE_IDS = Object.keys(DP.STATES);
   }
 
   // Before the stage is made: Tom's art with every drawing's moves, if any.

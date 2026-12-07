@@ -30,7 +30,6 @@
         "src/content/characters/mouse.js",
         "src/content/animation/states.js",
         "src/content/animation/character.js",
-        "src/content/animation/rive-renderer.js",
         "src/content/stage/stage.css.js",
         "src/content/stage/stage.js",
         "src/content/stage/sfx.js",

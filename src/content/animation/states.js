@@ -1,6 +1,6 @@
 // Animation state registry: the vocabulary behaviours are allowed to use.
 // Behaviours only ever say character.setState('pounce'); how a state looks is
-// up to the renderer (rigkit's animated SVG, or the Rive state machine).
+// up to the renderer (rigkit's animated SVG).
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
 
@@ -38,7 +38,7 @@
     'ex-march': {},
     'ex-lookaway': {},
     'ex-wrists': {},
-    // Added later: new states go at the end, so the Rive state numbers of the
+    // Added later: new states go at the end, so the `state` input numbers of the
     // ones above stay the same.
     'ex-chin': { mouth: 'flat' },
     'ex-tilt': {},

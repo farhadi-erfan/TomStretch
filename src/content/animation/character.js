@@ -1,6 +1,6 @@
 // Character = position/motion in the viewport + a renderer that draws a pose.
 //
-// Renderer contract (implement this to plug in Rive or sprite sheets):
+// Renderer contract (implement this to plug in another kind of art):
 //   mount(el)            draw yourself inside el
 //   setState(name, meta) switch to an animation state from DP.STATES
 //   setFacing(dir)       +1 right, -1 left
@@ -11,8 +11,7 @@
   const DP = (g.DeskPet = g.DeskPet || {});
 
   // Draws a character with rigkit's animated SVG (def.art, from
-  // characters/<name>.rigkit.js): the same poses as the .riv files, played as
-  // CSS keyframes. Its CSS is adopted by the stage (def.css), because a
+  // characters/<name>.rigkit.js), played as CSS keyframes. Its CSS is adopted by the stage (def.css), because a
   // <style> element in the page would be subject to the page's CSP; rigkit's
   // runtime gets a throwaway root to put its own copy in.
   class SvgRigRenderer {
@@ -24,8 +23,8 @@
     }
     mount(el) {
       this.el = el;
-      // fallback: the SVG on purpose (the Chrome extension, Simple art, or a
-      // released app whose Rive art failed): rigkit doesn't warn about it.
+      // fallback: the SVG is the art on purpose (no .riv), so rigkit doesn't
+      // warn about it.
       this.puppet = g.rigkit.puppet(el, this.def.art, { styleRoot: document.createDocumentFragment(), fallback: true });
       const svg = this.puppet.svg;
       svg.style.height = '100%'; // the box's size, as the stage gives it (rigkit's default is width-led)
@@ -85,7 +84,7 @@
       this.setScale(1);
       this.setState('idle');
       // Eyes straight ahead, at the user. Nothing else aims them in ordinary
-      // play, and a Rive file's gaze numbers start at 0 (hard up and left).
+      // play.
       this.gaze(0, 0);
     }
 

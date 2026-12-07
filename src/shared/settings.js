@@ -41,7 +41,6 @@
     size: 1, // character scale
     visionTerrain: true, // desktop: look at the screen to find ledges inside windows
     visionHz: 8, // desktop: how many times a second to look while the pets are out
-    riveArt: false, // desktop: draw with the Rive files (assets/rive) instead of rigkit's SVG (experimental)
   };
 
   const area = () => chrome.storage.sync || chrome.storage.local;

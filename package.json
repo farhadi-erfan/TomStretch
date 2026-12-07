@@ -9,7 +9,6 @@
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
     "art": "rigkit build",
-    "rive:export": "rigkit build --rive",
     "art:check": "rigkit check",
     "studio": "rigkit editor .",
     "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py",
@@ -19,9 +18,6 @@
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
     "rigkit": "github:farhadi-erfan/rigkit#97bf73c"
-  },
-  "dependencies": {
-    "@rive-app/canvas-single": "^2.51.0"
   },
   "author": "Erfan",
   "build": {

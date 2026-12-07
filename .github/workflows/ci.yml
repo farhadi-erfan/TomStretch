@@ -3,8 +3,7 @@
 #   - the art is up to date: rigkit check fails when a character's animated
 #     SVG is missing or behind its drawing or the config (art changed without
 #     `npm run art`)
-#   - the app loads the same files rigkit built (the SVG art copies, and the
-#     optional .riv files, match the build output)
+#     (it also checks the app's copies of the art and runtime match the build)
 # The release workflow (release.yml) runs these checks too before building.
 name: CI
 
@@ -36,11 +35,3 @@ jobs:
       - name: Art is up to date (rigkit check)
         run: npm run art:check
 
-      # rigkit check covers the SVG art and runtime copies; the .riv files are
-      # only rebuilt by rive:export, so compare those here.
-      - name: The app ships the Rive files rigkit built
-        run: |
-          for name in cat mouse; do
-            cmp "art/$name.riv" "assets/rive/$name.riv"
-            cmp "art/$name.riv.json" "assets/rive/$name.riv.json"
-          done

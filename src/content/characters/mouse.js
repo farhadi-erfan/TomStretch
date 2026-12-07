@@ -11,10 +11,8 @@
     height: 55,
     sole: 94 / 96,
     hand: { x: 0.78, y: 0.45 },
-    rive: { file: 'mouse.riv', artboard: 'Mouse', stateMachine: 'Pet', frame: { width: 160, height: 126, left: 40, box: [80, 96] } }, // optional, see cat.js
     // The drawing and its animation: rigkit's animated SVG (mouse.rigkit.js,
-    // built by `npm run art` from characters/mouse/draw.py). Used by the
-    // extension, and on the desktop when Rive is off or fails.
+    // built by `npm run art` from characters/mouse/draw.py).
     art: g.rigkit && g.rigkit.art.mouse,
   };
   if (DP.characters.mouse.art) DP.characters.mouse.css = DP.characters.mouse.art.css; // adopted by the stage

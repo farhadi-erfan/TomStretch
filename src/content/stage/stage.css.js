@@ -14,7 +14,6 @@
 
 .dp-char { position: absolute; left: 0; bottom: 0; z-index: 2; transform-origin: 50% var(--sole, 100%); }
 .dp-char.dp-hidden { display: none; }
-.dp-char canvas.dp-rive { display: block; width: 100%; height: 100%; }
 .dp-char svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,.22)); }
 
 /* A sign on a stick, held in the raised paw. */
@@ -53,7 +52,7 @@
 /* The playground: the drawing in flight, the dust cloud, the object. */
 .dp-pg-drawing { position: absolute; z-index: 3; transform-origin: 50% 50%; transition: opacity .25s; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
 .dp-pg-object { position: absolute; left: 0; bottom: 0; z-index: 3; transform-origin: 50% 50%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
-/* Opacity, not visibility: the Rive canvas inside sets its own visibility. */
+/* Opacity, not visibility, so it can fade. */
 .dp-pg-object.dp-hidden { opacity: 0; }
 .dp-pg-dust { position: absolute; bottom: 0; z-index: 4; animation: dp-pg-wobble .5s ease-in-out infinite alternate; }
 .dp-pg-dust i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffaf0, #e9dcc4 60%, #cbb894); box-shadow: inset -4px -6px 0 rgba(120, 95, 60, .18); animation: dp-pg-puff .7s ease-in-out infinite alternate; }

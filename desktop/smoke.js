@@ -16,7 +16,7 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
   const shot = async (name) => fs.writeFileSync(path.join(dir, name), (await wc.capturePage()).toPNG());
   const js = (code) => wc.executeJavaScript(code);
   const state = () =>
-    js(`(() => { const w = DeskPet.world; if (!w) return 'no world'; const c = w.cat; return JSON.stringify({ routine: w.director.name, cat: c.hidden ? '-' : c.state, x: Math.round(c.x), y: Math.round(c.y), zoom: +c.zoom.toFixed(1), view: c.el.dataset.view, renderer: c.renderer.constructor.name, riveRuntime: typeof rive !== 'undefined', sign: c.signEl.classList.contains('dp-show') ? c.boardEl.textContent : null, platforms: w.terrain.platforms.reduce((n, p) => (n[p.kind] = (n[p.kind] || 0) + 1, n), {}) }); })()`);
+    js(`(() => { const w = DeskPet.world; if (!w) return 'no world'; const c = w.cat; return JSON.stringify({ routine: w.director.name, cat: c.hidden ? '-' : c.state, x: Math.round(c.x), y: Math.round(c.y), zoom: +c.zoom.toFixed(1), view: c.el.dataset.view, renderer: c.renderer.constructor.name, sign: c.signEl.classList.contains('dp-show') ? c.boardEl.textContent : null, platforms: w.terrain.platforms.reduce((n, p) => (n[p.kind] = (n[p.kind] || 0) + 1, n), {}) }); })()`);
   // Where the app's normal windows are on screen right now (independent of
   // what the accessibility API claims).
   const JXA = "ObjC.import('CoreGraphics'); function run(a){ const l = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo($.kCGWindowListOptionOnScreenOnly, 0))); return l.filter(w => w.kCGWindowOwnerPID == a[0] && w.kCGWindowLayer === 0).map(w => JSON.stringify(w.kCGWindowBounds)).join(' ') || 'none on screen'; }";
@@ -36,15 +36,13 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
   }
   console.log('[smoke] rigkit check: the art matches its drawing');
 
-  // The pets must be drawn the way the settings say: rigkit's animated SVG by
-  // default, Rive when "Rive art" is on. Anything else (a missing drawing, a
-  // Rive file that failed) fails the run straight away.
+  // The pets must be drawn with rigkit's animated SVG. Anything else (a
+  // missing drawing, another renderer) fails the run straight away.
   const artCheck = async () => {
-    const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { rive: !!w.settings.riveArt, pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, drawn: !!c.el.querySelector('svg.rk, canvas'), error: c.el.dataset.riveError || null })) }; })())`));
-    const want = r.rive ? 'RiveRenderer' : 'SvgRigRenderer';
-    const bad = r.pets.filter((p) => p.renderer !== want || !p.drawn || p.error);
-    if (!bad.length) return console.log(`[smoke] art: ${r.rive ? 'Rive' : 'SVG'}`, r.pets.map((p) => p.name).join(', '));
-    console.log(`[smoke] FAIL: not drawn with ${r.rive ? 'Rive' : "rigkit's SVG"}:`, JSON.stringify(bad));
+    const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, drawn: !!c.el.querySelector('svg.rk') })) }; })())`));
+    const bad = r.pets.filter((p) => p.renderer !== 'SvgRigRenderer' || !p.drawn);
+    if (!bad.length) return console.log('[smoke] art: SVG', r.pets.map((p) => p.name).join(', '));
+    console.log("[smoke] FAIL: not drawn with rigkit's SVG:", JSON.stringify(bad));
     app.exit(1);
   };
 

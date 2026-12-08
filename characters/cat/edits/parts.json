@@ -81,6 +81,26 @@
         1,
         0
       ]
+    },
+    "eyesSleep": {
+      "add": {
+        "parent": "head",
+        "pivot": [
+          357.5,
+          240.5
+        ],
+        "opacity": 0
+      },
+      "group": "eyes",
+      "option": "sleep",
+      "view": "front",
+      "base": [
+        288.8,
+        222.8,
+        137.5,
+        35.5
+      ],
+      "shapes": true
     }
   },
   "order": [

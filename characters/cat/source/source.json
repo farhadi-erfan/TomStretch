@@ -109,6 +109,11 @@
       "notes": "Two alternatives of one run (native SVG: design/recraft-flat-1.svg, -2.svg; shown as PNGs). 2 was preferred ('the ears are fine there'), then the flat route was dropped."
     }
   ],
-  "base": null,
+  "base": {
+    "from": "generation",
+    "generation": "g2",
+    "n": 1,
+    "file": "source/gen/g2/1.png"
+  },
   "uses": {}
 }

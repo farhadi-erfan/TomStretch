@@ -1,0 +1,114 @@
+{
+  "rigkit-source": 1,
+  "media": null,
+  "frames": [],
+  "generations": [
+    {
+      "id": "g1",
+      "prompt": "Use the cat and mouse from the moodboard image earlier in this chat as the base, and keep everything about them: the builds and proportions, poses, expressions, attitude, the bouncy squash-and-stretch classic theatrical-cartoon style, the outlines and the warm painted look. Change only these details so they are clearly my own characters and do not look like any existing cartoon characters. CAT: coat becomes a dusty-blue tabby with darker blue stripes on the forehead, back and tail; cream only on the belly and paws, no cream muzzle (the muzzle stays the coat colour, with a salmon nose); eyes are dark round pupils on white, not yellow; the tip of the left ear is bent over. MOUSE: coat becomes sand / light mustard instead of brown, with salmon inner ears and a small olive scarf; ears a little rounder and smaller. Please generate one model-sheet image on a plain light background: the cat in front view, side view and three-quarter view, and the mouse in the same three views, all standing in a neutral pose, labelled.",
+      "provider": "chatgpt",
+      "model": "ChatGPT image generation",
+      "count": 1,
+      "reference": "the moodboard made earlier in the same ChatGPT chat (not on disk)",
+      "files": [
+        "source/gen/g1/1.png"
+      ],
+      "at": "2026-11-17T21:40:00.000Z",
+      "recorded": "2026-12-08T16:50:32.252Z",
+      "notes": "Approved as the reference design (cat and mouse). Made in ChatGPT, chat 'Design Companion AI Moodboard'.",
+      "picked": [
+        1
+      ]
+    },
+    {
+      "id": "g2",
+      "prompt": "Great, keep these exact designs. Now one expression sheet on a plain light background, same style: the cat's head in front view with 8 expressions (happy, laughing, tired and panting, startled, confused, embarrassed, determined, sleepy), and the mouse's head in front view with 6 expressions (happy, cheeky taunt, startled, scared, laughing, sleepy). Label each one.",
+      "provider": "chatgpt",
+      "model": "ChatGPT image generation",
+      "count": 1,
+      "reference": "g1 (the model sheet, same chat)",
+      "files": [
+        "source/gen/g2/1.png"
+      ],
+      "at": "2026-11-17T21:42:00.000Z",
+      "recorded": "2026-12-08T16:50:32.260Z",
+      "notes": "ChatGPT gave two versions; this one (big heads) was picked. The cat went greyer and lost its stripes here. Has the mouse's expressions too.",
+      "picked": [
+        1
+      ]
+    },
+    {
+      "id": "g3",
+      "prompt": "Next I need to rig the CAT for 2D cut-out animation. Please make a cut-out parts sheet of the cat exactly as on the model sheet (same dusty-blue coat, dark stripes, cream belly and paws, bent left ear, dark round eyes, same outline and painted style), FRONT VIEW. Draw every part separately and complete, including the areas that would normally be hidden where parts overlap (for example the full top of the arms and legs, the neck under the head), with plenty of empty space between parts and NO overlaps, on a plain flat pure white background, no shadows, no text labels. Parts: head without ears and without eyes or mouth (just the face shape, muzzle, nose and whiskers); left ear (bent); right ear; a pair of open eyes; a pair of closed eyes; four mouths (smile, wide open laugh, small flat line, panting with tongue out); two eyebrows; torso with belly patch and neck; left upper arm; left forearm with paw; right upper arm; right forearm with paw; left thigh; left shin with foot; right thigh; right shin with foot; tail. Arrange them in a tidy grid.",
+      "provider": "chatgpt",
+      "model": "ChatGPT image generation",
+      "count": 1,
+      "reference": "g1 (the model sheet, same chat)",
+      "files": [
+        "source/gen/g3/1.png"
+      ],
+      "at": "2026-11-18T16:20:00.000Z",
+      "recorded": "2026-12-08T16:50:32.262Z",
+      "notes": "Cut into traced parts (design/parts/cat); the assembled puppet wasn't good enough, so this route was dropped."
+    },
+    {
+      "id": "g4",
+      "prompt": "Great. Now an EYES parts sheet for both characters, same style, front view, on a plain flat pure white background, no shadows, no text labels, every item separate with empty space around it, in a tidy grid. Top half for the CAT, bottom half for the MOUSE. For each character: (1) a pair of empty eye whites with outline and no pupils; (2) a pair of pupils on their own; (3) complete eye pairs for these expressions, matching the expression sheet: happy squint (upturned arcs), wide startled (big whites, tiny pupils), tired half-closed with heavy upper lids, determined (lids angled down toward the nose), embarrassed squeezed shut, sleepy (closed, curved down), looking up and to the side (confused); (4) two upper-eyelid shapes on their own in the coat colour, half-closed and three-quarter closed, sized to sit over the eye whites.",
+      "provider": "chatgpt",
+      "model": "ChatGPT image generation",
+      "count": 1,
+      "reference": "g1 and g2 (same chat)",
+      "files": [
+        "source/gen/g4/1.png"
+      ],
+      "at": "2026-11-18T16:28:00.000Z",
+      "recorded": "2026-12-08T16:50:32.265Z",
+      "notes": "Eye sets for both characters (cat on top), including sleepy closed eyes and eyelids: useful for new eye expressions. Cut into design/parts/cat/eye*."
+    },
+    {
+      "id": "g5",
+      "prompt": "Cut-out animation parts sheet for one cartoon cat character, front view, every body part drawn separately and complete, laid out in a tidy grid with empty space between parts, plain white background, no text. The cat: dusty-blue tabby with dark navy stripes, cream belly and cream paws, salmon nose and inner ears, thick dark brown outlines, classic 1940s theatrical cartoon style. Parts: head without eyes and without mouth (muzzle the same blue, salmon nose, whiskers, fluffy cheek tufts, stripes on the forehead); left ear with the tip bent over; right ear upright; left eye white and right eye white as two separate ovals; two black oval pupils; four mouths (smile, open laugh, flat line, panting with tongue); torso with neck and cream belly patch; left upper arm; right upper arm; left forearm with cream paw; right forearm with cream paw; left thigh; right thigh; left shin with cream foot; right shin with cream foot; long striped tail.",
+      "provider": "recraft",
+      "model": "Recraft V4.1 Vector",
+      "count": 1,
+      "reference": "style references: g1 (model sheet) and g2 (expressions)",
+      "files": [
+        "source/gen/g5/1.png"
+      ],
+      "at": "2026-11-18T17:10:58.000Z",
+      "recorded": "2026-12-08T16:50:32.269Z",
+      "notes": "Native SVG from Recraft (design/recraft-cat-parts.svg; shown here as a PNG). The second of two versions; the cat came out grey and the head still had a face. Split into design/parts/rcat, then dropped."
+    },
+    {
+      "id": "g6",
+      "prompt": "Please generate an image: a style exploration sheet for two ORIGINAL cartoon characters for a desktop pet app, to be animated in Rive with cut-out bone rigs. Show the same two characters four times, in four styles, in a 2x2 grid labelled A, B, C, D, each pair standing in a neutral front view on a plain light background. A) flat geometric vector: no outlines at all, solid colour fills, shading only as one flat darker shape, simple rounded shapes. B) the same flat style plus one thin dark outline around the outer silhouette only (no inner lines). C) rubber-hose style: arms, legs and tail as smooth bendy tubes with no elbows or knees, simple round eyes, flat colours. D) soft chunky vinyl-toy shapes, big heads, flat colours, no outlines. The characters: a cat, dusty blue-violet tabby (#7C7993) with darker stripes (#454761) on the forehead, back and tail, cream belly and paws (#FCDFC0), salmon nose and inner ears (#F4846B), the tip of its left ear bent over, dark round eyes, a cheerful grin; and a small mouse, sand / light mustard coat, salmon inner ears, round ears, a small olive scarf. Both have clear shoulders, elbows and knees so they can demonstrate desk stretches. Original designs, not resembling any existing cartoon characters or brand mascots.",
+      "provider": "chatgpt",
+      "model": "ChatGPT image generation",
+      "count": 1,
+      "reference": null,
+      "files": [
+        "source/gen/g6/1.png"
+      ],
+      "at": "2026-11-18T18:51:00.000Z",
+      "recorded": "2026-12-08T16:50:32.272Z",
+      "notes": "Style exploration (A flat, B flat + outline, C rubber-hose, D vinyl toy), both characters. Style A guided the next Recraft run; the current cat is drawn in code from the palette here."
+    },
+    {
+      "id": "g7",
+      "prompt": "Cut-out puppet parts sheet for one original cartoon cat, front view, in a clean flat vector style made for bone rigging: NO outlines anywhere, solid flat colour fills, no gradients, no texture; shading only as a few simple flat shapes one shade darker; soft rounded geometric shapes; limb pieces are rounded tubes with fully rounded ends so they overlap cleanly at joints. Every part drawn separately and complete, with generous empty space between parts, plain white background, no text, all parts at the same scale as if cut from one cat. Colours: coat #7C7993, stripes #454761, cream #FCDFC0, salmon #F4846B, eyes white with near-black pupils. Parts: blank head shape with forehead stripes and cheek fur tufts only (no ears, no eyes, no nose, no mouth, no whiskers); left ear upright; right ear with the tip bent over; left and right eye whites as separate ovals; two round pupils; two short eyebrows; small salmon nose; left and right whisker sets; five small mouths (gentle smile, flat line, wavy worried, round open O, panting with tongue); torso with cream belly patch; left and right upper arm; left and right forearm with round cream paw; left and right thigh; left and right shin with cream foot; long striped tail.",
+      "provider": "recraft",
+      "model": "Recraft V4.1 Vector",
+      "count": 2,
+      "reference": null,
+      "files": [
+        "source/gen/g7/1.png",
+        "source/gen/g7/2.png"
+      ],
+      "at": "2026-11-18T18:57:22.000Z",
+      "recorded": "2026-12-08T16:50:32.274Z",
+      "notes": "Two alternatives of one run (native SVG: design/recraft-flat-1.svg, -2.svg; shown as PNGs). 2 was preferred ('the ears are fine there'), then the flat route was dropped."
+    }
+  ],
+  "base": null,
+  "uses": {}
+}

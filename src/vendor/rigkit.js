@@ -94,6 +94,30 @@
       this.blendMs = opts.blendMs; // override meta.blendMs (0: snap)
       for (const [name, def] of Object.entries(art.meta.inputs)) if (def.default != null) this.set(name, def.default);
     }
+    // Colour slots (rigkit parts <char> slot): {hair: 'red'} picks an option,
+    // {hair: ['#b8432f', '#7a2a1d']} gives colours; null puts a slot back as drawn.
+    setColors(map) {
+      const slots = this.art.meta.colors || {};
+      for (const [name, pick] of Object.entries(map || {})) {
+        const sl = slots[name];
+        if (!sl) throw new Error(`${this.art.meta.name} has no colour slot "${name}" (${Object.keys(slots).join(', ') || 'none'})`);
+        const list = pick == null ? [] : Array.isArray(pick) ? pick : sl.options[pick] || (/^#/.test(pick) ? [pick] : null);
+        if (!list) throw new Error(`${name} has no option "${pick}" (${Object.keys(sl.options).join(', ')})`);
+        sl.colors.forEach((c, i) => { if (list[i]) this.svg.style.setProperty(`--rk-c-${name}-${i}`, list[i]); else this.svg.style.removeProperty(`--rk-c-${name}-${i}`); });
+      }
+      return this;
+    }
+    // A random option for every slot (or the ones named): one look per NPC.
+    randomColors(only, rand = Math.random) {
+      const slots = this.art.meta.colors || {}, picked = {};
+      for (const [name, sl] of Object.entries(slots)) {
+        if (only && !only.includes(name)) continue;
+        const opts = Object.keys(sl.options);
+        if (opts.length) picked[name] = opts[Math.floor(rand() * opts.length)];
+      }
+      this.setColors(picked);
+      return picked;
+    }
     setState(name) {
       if (!this.art.meta.states.includes(name)) throw new Error(`${this.art.meta.name} has no state "${name}"`);
       if (name === this.state && this.svg.dataset.state === name) return;
@@ -105,8 +129,8 @@
     // into whatever the CSS now animates, over meta.blendMs (Rive cross-fades
     // the same way). The easing animation has only its starting keyframe, so
     // it ends on the live value of the new animation, not a frozen copy.
-    _ease(change) {
-      const ms = this.blendMs != null ? this.blendMs : this.art.meta.blendMs != null ? this.art.meta.blendMs : 110;
+    _ease(change, own) {
+      const ms = own != null ? own : this.blendMs != null ? this.blendMs : this.art.meta.blendMs != null ? this.art.meta.blendMs : 110;
       const els = ms > 0 && this.svg.isConnected && typeof Element.prototype.animate === 'function' ? this.svg.querySelectorAll('g[class^="p-"]') : [];
       const before = [];
       const PROPS = ['translate', 'rotate', 'scale', 'opacity', 'transform'];
@@ -127,15 +151,19 @@
         this._easing.push(el.animate([{ ...from, offset: 0 }], { duration: ms, easing: 'ease-in-out' }));
       }
     }
-    set(name, value) {
+    // An input's own transition (meta.inputs[name].blendMs, or opts.blendMs
+    // here; 0 snaps, e.g. a facing flip) is apart from state changes; the
+    // running clip keeps its phase either way.
+    set(name, value, opts = {}) {
       const def = this.art.meta.inputs[name];
       if (!def) throw new Error(`${this.art.meta.name} has no input "${name}"`);
+      const own = opts.blendMs != null ? opts.blendMs : def.blendMs;
       if (def.views) {
         const v = String(Math.max(0, Math.min(def.views.length - 1, Math.round(value))));
-        if (this.svg.getAttribute(`data-${name}`) !== v) this._ease(() => this.svg.setAttribute(`data-${name}`, v));
+        if (this.svg.getAttribute(`data-${name}`) !== v) this._ease(() => this.svg.setAttribute(`data-${name}`, v), own);
       } else if (def.toggle) {
         const v = toggleOn(def.toggle.when, value) ? 'on' : 'off';
-        if (this.svg.getAttribute(`data-${name}`) !== v) this._ease(() => this.svg.setAttribute(`data-${name}`, v));
+        if (this.svg.getAttribute(`data-${name}`) !== v) this._ease(() => this.svg.setAttribute(`data-${name}`, v), own);
       } else if (def.blend) {
         const t = (value - def.blend.from) / (def.blend.to - def.blend.from);
         this.svg.style.setProperty(`--rk-${name}`, String(Math.max(0, Math.min(1, t))));
@@ -256,6 +284,9 @@
       this.values[name] = value;
       this._apply(name, value);
     }
+    // Colour slots are an SVG feature: the Rive export draws as drawn.
+    setColors(map) { this.fallback.setColors(map); return this; }
+    randomColors(only, rand) { return this.fallback.randomColors(only, rand); }
     destroy() {
       clearTimeout(this._timer);
       this._ro.disconnect();

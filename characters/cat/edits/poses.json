@@ -134,5 +134,24 @@
         ]
       }
     }
+  },
+  "idle": {
+    "switches": {
+      "mouth": "open"
+    }
+  },
+  "tired": {
+    "parts": {
+      "eyes": {
+        "sy": 0.8
+      }
+    }
+  },
+  "sleep": {
+    "parts": {
+      "eyes": {
+        "sy": 0.12
+      }
+    }
   }
 }

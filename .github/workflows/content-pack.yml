@@ -11,9 +11,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'characters/**'
       - 'src/content/**'
-      - 'rigkit.config.js'
+      - 'art.barare'
       - 'package-lock.json'
   workflow_dispatch:
     inputs:

@@ -25,7 +25,7 @@ function create({ app, dialog, shell, log, logFile, onChange }) {
     if (r.canceled || !r.filePaths[0]) return null;
     const dir = r.filePaths[0];
     if (!project.isProject(dir)) {
-      dialog.showErrorBox('Not a TomStretch project', `${dir} has no TomStretch package.json and rigkit.config.js.`);
+      dialog.showErrorBox('Not a TomStretch project', `${dir} has no TomStretch package.json and art.barare.`);
       return null;
     }
     project.remember(app, dir);

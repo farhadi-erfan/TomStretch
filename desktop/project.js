@@ -9,7 +9,7 @@ const path = require('path');
 
 function isProject(dir) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).name === 'tomstretch' && fs.existsSync(path.join(dir, 'rigkit.config.js'));
+    return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).name === 'tomstretch' && fs.existsSync(path.join(dir, 'art.barare'));
   } catch (e) {
     return false;
   }

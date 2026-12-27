@@ -7,6 +7,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const [jobFile, resultFile] = process.argv.slice(2);
 const job = JSON.parse(fs.readFileSync(jobFile, 'utf8'));
@@ -15,6 +16,27 @@ const rigkit = require(path.join(job.root, 'node_modules', 'rigkit'));
 const states = (list, extra) => Object.fromEntries(list.map((s) => [s.name, extra ? extra(s) : {}]));
 const poses = (list) => Object.fromEntries(list.map((s) => [s.name, { frames: s.frames, loop: s.loop, parts: s.parts }]));
 const art = (rig, setup, ch) => rigkit.svg.build(rig, setup, ch, rigkit.rive.frameOf(rig, setup.margin));
+
+// The characters live in art.barare; rigkit works on a copy of it in
+// .rigkit/work. Any rigkit command brings the copy up to date. Electron's own
+// Node can't open the file, so the app runs one with the computer's Node
+// (through a login shell, which finds it); a server runs this with its own.
+// Where the folder is read-only (the server's image), the copy made with the
+// image is used as it is.
+function settings(root) {
+  const q = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
+  const cli = path.join(root, 'node_modules', 'rigkit', 'bin', 'rigkit.js');
+  const env = { ...process.env };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const opt = { cwd: root, env, encoding: 'utf8' };
+  let r;
+  if (!process.versions.electron) r = spawnSync(process.execPath, [cli, 'check'], opt);
+  else if (process.platform === 'win32') r = spawnSync('node', [cli, 'check'], opt);
+  else r = spawnSync(process.env.SHELL || '/bin/zsh', ['-lc', `node ${q(cli)} check`], opt);
+  const file = path.join(root, '.rigkit', 'work', 'rigkit.config.js');
+  if (!fs.existsSync(file)) throw new Error(`rigkit couldn't open art.barare: ${String(r.stderr || (r.error && r.error.message) || '').trim().split('\n').pop()}`);
+  return file;
+}
 
 try {
   const result = {};
@@ -28,7 +50,7 @@ try {
   }
 
   // Tom, with every drawing's moves after his own.
-  const cfg = rigkit.config.load(path.join(job.root, 'rigkit.config.js'));
+  const cfg = rigkit.config.load(settings(job.root));
   const ch = cfg.characters.find((c) => c.name === 'cat');
   const rig = rigkit.config.readRig(ch);
   const base = rigkit.config.setupFor(cfg, ch);

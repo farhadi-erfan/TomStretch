@@ -15,13 +15,14 @@ characters/<char>/draw.py ─► <char>.rig.json ─► npm run art (rigkit buil
 
 ## Where things are
 
+- **Everything rigkit builds from is in one file, `art.barare`** (`characters/`, `behavior/`, `rigkit.config.js`). The paths below are inside it. Use rigkit's commands or MCP tools from the project folder; to edit files by hand, `npx rigkit files open <char>`, then `npx rigkit files save`. Never edit `.rigkit/work`.
 - **rigkit** is a dev dependency pinned in `package.json` (`node_modules/rigkit`). To change rigkit itself, change it in its own repository and bump the pin; don't patch `node_modules`.
 - **Drawings:** `characters/cat/draw.py`, `characters/mouse/draw.py`. `characters/tomstretch.py` finds rigkit's Python side and makes the climbing mask (below).
 - **Reference images** live in `design/parts/drawn/` (cat) and `design/parts/mouse-drawn/` (mouse) as `reference-stage.png` (front) and `reference-side.png`. They are not in git; keep it that way.
 - **States:** `src/content/animation/states.js` is the source of truth. `rigkit.config.js` hands it to rigkit, so a state's Rive number is its position there. New states go at the end, and need a pose in rigkit's biped preset (the config refuses to build otherwise).
 - **Poses:** rigkit's biped preset drives both the Rive file and the animated SVG, so they can't drift apart. Change a pose in rigkit (and bump the pin), or override `poses` in `rigkit.config.js`.
 - **SVG runtime:** `npm run art` also copies rigkit's runtime to `src/vendor/rigkit.js`. `SvgRigRenderer` (`src/content/animation/character.js`) drives it; the art's CSS goes in through the stage's adopted stylesheet (`def.css`), never a `<style>` element, because of page CSPs.
-- **Studio edits:** `npm run studio` (rigkit's editor). Changes made there are saved under `characters/<name>/edits/` (parts.json and part SVGs, expressions.json, inputs.json) and `npm run art` builds them into the app's art, so commit them with the rebuilt art. `npm run art:check` fails if the copies in `src/` are stale.
+- **Studio edits:** `npm run studio` (rigkit's editor). Changes made there are saved under `characters/<name>/edits/` (parts.json and part SVGs, expressions.json, inputs.json) and `npm run art` builds them into the app's art, so commit `art.barare` with the rebuilt art. `npm run art:check` fails if the copies in `src/` are stale.
 
 ## TomStretch specifics
 
@@ -46,4 +47,4 @@ Besides the drawing and an entry in `rigkit.config.js` (with `riv: 'assets/rive/
 - **Feet:** the gap between sole and ground in a screenshot should be 0; if not, fix `sole`.
 - **Climbing:** the far paw should disappear behind the wall's edge, facing left and facing right.
 
-Then update the README's *The artwork* section if the pipeline changed, and commit the scripts, the rig.json files and the build output (`art/*/scene.rml`, `src/content/characters/*.rigkit.js`, `src/vendor/rigkit.js`, any published `.riv`). Leave reference images and design scratch out.
+Then update the README's *The artwork* section if the pipeline changed, and commit `art.barare` and the build output (`art/*/scene.rml`, `src/content/characters/*.rigkit.js`, `src/vendor/rigkit.js`, any published `.riv`). Leave reference images and design scratch out.

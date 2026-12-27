@@ -11,13 +11,13 @@
     "art": "rigkit build",
     "art:check": "rigkit check",
     "studio": "rigkit editor .",
-    "draw": "python3 characters/cat/draw.py && python3 characters/mouse/draw.py",
+    "draw": "rigkit parts cat redraw && rigkit parts mouse redraw",
     "pack": "node tools/content-pack.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
-    "rigkit": "github:farhadi-erfan/rigkit#6a5a51a"
+    "rigkit": "github:farhadi-erfan/rigkit#8d728b8"
   },
   "author": "Erfan",
   "build": {

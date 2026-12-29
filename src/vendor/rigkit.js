@@ -83,6 +83,8 @@
     return e;
   }
 
+  const EASED = ['translate', 'rotate', 'scale', 'opacity', 'transform']; // what a part's animation sets
+
   class SvgPuppet {
     constructor(el, art, opts = {}) {
       this.el = el;
@@ -171,25 +173,47 @@
     // the same way). The easing animation has only its starting keyframe, so
     // it ends on the live value of the new animation, not a frozen copy.
     _ease(change, own) {
+      const noted = this._note(own);
+      this._drop(noted);
+      change();
+      this._start(this._aims(noted), noted);
+    }
+    // Its steps, apart, so a stage can take many characters through them
+    // together (each step reads or writes, never both: reads after a write
+    // make the browser work out every style again).
+    _note(own) {
       const ms = own != null ? own : this.blendMs != null ? this.blendMs : this.art.meta.blendMs != null ? this.art.meta.blendMs : 110;
       const els = ms > 0 && this.svg.isConnected && typeof Element.prototype.animate === 'function' ? this.svg.querySelectorAll('g[class^="p-"]') : [];
       const before = [];
-      const PROPS = ['translate', 'rotate', 'scale', 'opacity', 'transform'];
       for (const el of els) {
         const cs = getComputedStyle(el);
-        before.push([el, PROPS.map((k) => cs[k])]);
+        before.push([el, EASED.map((k) => cs[k])]);
       }
-      for (const a of this._easing || []) a.cancel();
-      this._easing = [];
-      change();
-      for (const [el, was] of before) {
+      return { ms, before, old: this._easing || [] };
+    }
+    _drop(noted) { for (const a of noted.old) a.cancel(); }
+    _aims(noted) {
+      const aims = [];
+      for (const [el, was] of noted.before) {
         const cs = getComputedStyle(el);
         const from = {};
-        PROPS.forEach((k, i) => {
-          if (cs[k] !== was[i]) from[k] = was[i] === 'none' && k !== 'transform' ? (k === 'scale' ? '1' : k === 'rotate' ? '0deg' : '0px') : was[i];
+        EASED.forEach((k, i) => {
+          if (k !== 'rotate' && cs[k] !== was[i]) from[k] = was[i] === 'none' && k !== 'transform' ? (k === 'scale' ? '1' : '0px') : was[i];
         });
-        if (!Object.keys(from).length) continue;
-        this._easing.push(el.animate([{ ...from, offset: 0 }], { duration: ms, easing: 'ease-in-out' }));
+        const left = (parseFloat(was[1]) || 0) - (parseFloat(cs.rotate) || 0);
+        if (Object.keys(from).length || Math.abs(left) > 1e-3) aims.push([el, from, left]);
+      }
+      return aims;
+    }
+    _start(aims, { ms }) {
+      this._easing = [];
+      const how = { duration: ms, easing: 'ease-in-out' };
+      for (const [el, from, left] of aims) {
+        if (Object.keys(from).length) this._easing.push(el.animate([{ ...from, offset: 0 }], how));
+        // The turn it still has to make goes on top, as a transform that runs
+        // out: Chrome (seen in 159) loses part of a running animation's rotate
+        // under a second animation of rotate, so the part would jump.
+        if (Math.abs(left) > 1e-3) this._easing.push(el.animate([{ transform: `rotate(${left}deg)` }, { transform: 'rotate(0deg)' }], { ...how, composite: 'add' }));
       }
     }
     // An input's own transition (meta.inputs[name].blendMs, or opts.blendMs

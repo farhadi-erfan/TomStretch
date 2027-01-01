@@ -1,6 +1,6 @@
 // Animation state registry: the vocabulary behaviours are allowed to use.
 // Behaviours only ever say character.setState('pounce'); how a state looks is
-// up to the renderer (rigkit's animated SVG).
+// up to the renderer (morshed's animated SVG).
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
 

@@ -9,7 +9,7 @@
 //
 // The question itself - from the cat on the button to the answer - is
 // behavior/break.json (edited in the studio's Behavior tab), played by
-// rigkit's runner inside this break's scene: its "ask" action holds up the
+// morshed's runner inside this break's scene: its "ask" action holds up the
 // sign, ground-lost reaches it when the window underneath moves away (if no
 // edge takes it, gravity just drops the cat, sign and all), and the
 // first priority-0 node it gets to ends it, with the var "answer".
@@ -308,9 +308,9 @@
         ...behaviors.actions(() => s),
         ask: ({ text }, ctx) => this.askSign(plan, text, ctx.signal),
       };
-      const doc = DP.content ? DP.content.pick('break', actions) : g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.break;
+      const doc = DP.content ? DP.content.pick('break', actions) : g.morshed && g.morshed.behaviors && g.morshed.behaviors.break;
       if (!doc) throw new Error('behavior/break.json is not built (npm run art)');
-      const r = g.rigkit.behavior(doc, { actors: { cat, mouse }, actions });
+      const r = g.morshed.behavior(doc, { actors: { cat, mouse }, actions });
       const prio = (n) => +((doc.nodes[n] || {}).priority) || 0;
       const end = new Promise((resolve) => r.on('node', (n) => prio(n) <= 0 && resolve()));
       r.on('error', (e) => {

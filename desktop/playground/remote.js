@@ -1,5 +1,5 @@
 // The playground through TomStretch's server (docs/server-api.md): it plans
-// the drawing with its own AI keys and builds the art with rigkit, so this app
+// the drawing with its own AI keys and builds the art with morshed, so this app
 // needs neither. A few drawings a day per install; deleting one (which only
 // rebuilds Tom) doesn't count.
 //

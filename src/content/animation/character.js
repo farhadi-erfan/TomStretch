@@ -10,9 +10,9 @@
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
 
-  // Draws a character with rigkit's animated SVG (def.art, from
-  // characters/<name>.rigkit.js), played as CSS keyframes. Its CSS is adopted by the stage (def.css), because a
-  // <style> element in the page would be subject to the page's CSP; rigkit's
+  // Draws a character with morshed's animated SVG (def.art, from
+  // characters/<name>.morshed.js), played as CSS keyframes. Its CSS is adopted by the stage (def.css), because a
+  // <style> element in the page would be subject to the page's CSP; morshed's
   // runtime gets a throwaway root to put its own copy in.
   class SvgRigRenderer {
     constructor(def) {
@@ -23,11 +23,11 @@
     }
     mount(el) {
       this.el = el;
-      // fallback: the SVG is the art on purpose (no .riv), so rigkit doesn't
+      // fallback: the SVG is the art on purpose (no .riv), so morshed doesn't
       // warn about it.
-      this.puppet = g.rigkit.puppet(el, this.def.art, { styleRoot: document.createDocumentFragment(), fallback: true });
+      this.puppet = g.morshed.puppet(el, this.def.art, { styleRoot: document.createDocumentFragment(), fallback: true });
       const svg = this.puppet.svg;
-      svg.style.height = '100%'; // the box's size, as the stage gives it (rigkit's default is width-led)
+      svg.style.height = '100%'; // the box's size, as the stage gives it (morshed's default is width-led)
       el.prepend(svg); // under the sign
     }
     setState(name, meta) {
@@ -38,7 +38,7 @@
     setFacing(dir) {
       this.puppet.set('dir', dir);
     }
-    // lx, ly: -1..1; rigkit's gaze inputs run 0..100 with 50 straight ahead.
+    // lx, ly: -1..1; morshed's gaze inputs run 0..100 with 50 straight ahead.
     lookAt(lx, ly) {
       this.puppet.set('lookX', 50 + lx * 50);
       this.puppet.set('lookY', 50 + ly * 50);

@@ -8,16 +8,16 @@
     "start": "electron .",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
-    "art": "rigkit build",
-    "art:check": "rigkit check",
-    "studio": "rigkit editor .",
-    "draw": "rigkit parts cat redraw && rigkit parts mouse redraw",
+    "art": "morshed build",
+    "art:check": "morshed check",
+    "studio": "morshed editor .",
+    "draw": "morshed parts cat redraw && morshed parts mouse redraw",
     "pack": "node tools/content-pack.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
-    "rigkit": "github:farhadi-erfan/rigkit#97281d4"
+    "morshed": "github:farhadi-erfan/morshed#cd4a49307adefbb54335521c12cc4ce65b135a2d"
   },
   "author": "Erfan",
   "build": {

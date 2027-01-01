@@ -6,7 +6,7 @@
 //                      1. an AI (OpenAI, or Gemini) plans the interaction
 //                         (planner.js), with the drawing's image and strokes;
 //                      2. the drawing becomes a rig (asset.js);
-//                      3. rigkit builds the object's animated SVG and a new
+//                      3. morshed builds the object's animated SVG and a new
 //                         SVG of Tom with the new moves (build-worker.js; no
 //                         Rive, so nothing to publish or sign in to).
 //                    Then the cloud clears and Tom plays it out twice.
@@ -14,7 +14,7 @@
 //
 // Where the planning and building happen:
 //   the server (remote.js): any install, no keys; a few drawings a day.
-//   this machine: when the TomStretch project (with rigkit) and an API key in
+//   this machine: when the TomStretch project (with morshed) and an API key in
 //                 its .env are here, as in development. A built app finds the
 //                 project it was built from (desktop/project.js).
 // DESKPET_PLAYGROUND=remote or =local picks one.
@@ -35,7 +35,7 @@ const NOTE = { w: 420, h: 620 };
 function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange, contentVersion = () => 0 }) {
   const store = new Store(app);
   const remote = remoteLib.create({ app, log });
-  // The project folder (rigkit, the build worker, .env); null if a built app can't find it.
+  // The project folder (morshed, the build worker, .env); null if a built app can't find it.
   const root = () => project.find(app);
   const loadKeys = () => keysLib.load(app, root());
   let note = null;
@@ -58,7 +58,7 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange, c
     if (forced === 'remote') return false;
     if (forced === 'local') return true;
     const ROOT = root();
-    return !!ROOT && fs.existsSync(path.join(ROOT, 'node_modules', 'rigkit')) && !!keysLib.planner(keys);
+    return !!ROOT && fs.existsSync(path.join(ROOT, 'node_modules', 'morshed')) && !!keysLib.planner(keys);
   }
 
   // Can it run here? -> null, or why not. The server is always an option.
@@ -66,7 +66,7 @@ function create({ app, BrowserWindow, ipcMain, screen, overlay, log, onChange, c
     if (!local(keys)) return null;
     const ROOT = root();
     if (!ROOT) return "Can't find the TomStretch project folder: use Update from project once to choose it.";
-    if (!fs.existsSync(path.join(ROOT, 'node_modules', 'rigkit'))) return 'rigkit is missing: run `npm install` in the TomStretch folder.';
+    if (!fs.existsSync(path.join(ROOT, 'node_modules', 'morshed'))) return 'morshed is missing: run `npm install` in the TomStretch folder.';
     if (!keysLib.planner(keys)) return 'Add OPENAI_API_KEY or GEMINI_API_KEY to TomStretch/.env.';
     return null;
   }

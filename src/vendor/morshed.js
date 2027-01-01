@@ -1,13 +1,13 @@
-// rigkit runtime: shows a character built by `rigkit build` in a web page.
+// morshed runtime: shows a character built by `morshed build` in a web page.
 // The animated SVG in the art module is the main output: no dependencies,
 // and state changes ease over meta.blendMs (110 ms by default), the way Rive
-// cross-fades. With the Rive export on (rigkit build --rive) it can play the
+// cross-fades. With the Rive export on (morshed build --rive) it can play the
 // .riv instead, through the Rive web runtime (@rive-app/canvas, global `rive`).
 //
-//   <script src="rigkit.js"></script>
-//   <script src="build/cat.rigkit.js"></script>          <!-- the art: rigkit.art.cat -->
-//   const cat = rigkit.puppet(el, rigkit.art.cat);                                   // the SVG
-//   const cat = rigkit.puppet(el, rigkit.art.cat, { riv: 'build/cat.riv', strict: true });  // the Rive export
+//   <script src="morshed.js"></script>
+//   <script src="build/cat.morshed.js"></script>          <!-- the art: morshed.art.cat -->
+//   const cat = morshed.puppet(el, morshed.art.cat);                                   // the SVG
+//   const cat = morshed.puppet(el, morshed.art.cat, { riv: 'build/cat.riv', strict: true });  // the Rive export
 //   cat.setState('walk');  cat.set('dir', -1);  cat.set('lookX', 80);  cat.set('holding', true);
 //
 // With { riv }, strict: true (use it in development and tests) makes a
@@ -24,7 +24,7 @@
 // tails and raised arms may draw outside the box.
 (function (g) {
   'use strict';
-  const rk = (g.rigkit = g.rigkit || {});
+  const rk = (g.morshed = g.rigkit = g.morshed || g.rigkit || {});
   rk.art = rk.art || {};
 
   const styled = new WeakMap(); // root (document or shadow root) -> Set(names)
@@ -66,13 +66,13 @@
   function fail(el, opts, message, err) {
     const e = err instanceof Error ? err : new Error(message);
     if (!(err instanceof Error)) e.cause = err;
-    e.message = `[rigkit] ${message}`;
+    e.message = `[morshed] ${message}`;
     if (opts.strict) {
       console.error(e.message, err || '');
-      if (el && !el.querySelector('.rigkit-error')) {
+      if (el && !el.querySelector('.morshed-error')) {
         positioned(el);
         const m = document.createElement('div');
-        m.className = 'rigkit-error';
+        m.className = 'morshed-error';
         m.setAttribute('role', 'alert');
         m.textContent = message;
         m.style.cssText = 'position:absolute;inset:0;border:3px solid #d0021b;background:rgba(208,2,27,.12);color:#8a0010;font:700 11px/1.3 system-ui,sans-serif;padding:4px;z-index:2147483647;overflow:hidden;pointer-events:none';
@@ -85,6 +85,8 @@
 
   const EASED = ['translate', 'rotate', 'scale', 'opacity', 'transform']; // what a part's animation sets
 
+  // A near colour on the far side, darkened as the build does (js/lib/paint.js).
+  const farther = (c, t) => (/^#[0-9a-f]{6}$/i.test(c) ? '#' + [1, 3, 5].map((k, i) => Math.round(parseInt(c.slice(k, k + 2), 16) * (1 - t) + [26, 8, 6][i] * t).toString(16).padStart(2, '0')).join('') : c);
   class SvgPuppet {
     constructor(el, art, opts = {}) {
       this.el = el;
@@ -137,7 +139,7 @@
         }
       }
     }
-    // Colour slots (rigkit parts <char> slot): {hair: 'red'} picks an option,
+    // Colour slots (morshed parts <char> slot): {hair: 'red'} picks an option,
     // {hair: ['#b8432f', '#7a2a1d']} gives colours; null puts a slot back as drawn.
     setColors(map) {
       const slots = this.art.meta.colors || {};
@@ -146,7 +148,12 @@
         if (!sl) throw new Error(`${this.art.meta.name} has no colour slot "${name}" (${Object.keys(slots).join(', ') || 'none'})`);
         const list = pick == null ? [] : Array.isArray(pick) ? pick : sl.options[pick] || (/^#/.test(pick) ? [pick] : null);
         if (!list) throw new Error(`${name} has no option "${pick}" (${Object.keys(sl.options).join(', ')})`);
-        sl.colors.forEach((c, i) => { if (list[i]) this.svg.style.setProperty(`--rk-c-${name}-${i}`, list[i]); else this.svg.style.removeProperty(`--rk-c-${name}-${i}`); });
+        const set = (k, v) => { if (v) this.svg.style.setProperty(k, v); else this.svg.style.removeProperty(k); };
+        const far = sl.far && typeof pick === 'string' ? sl.far[pick] : null; // the look's far side; colours given by hand are darkened
+        sl.colors.forEach((c, i) => {
+          set(`--rk-c-${name}-${i}`, list[i]);
+          if (sl.far) set(`--rk-c-${name}-${i}-far`, far ? far[i] : list[i] ? farther(list[i], sl.shade) : null);
+        });
       }
       return this;
     }
@@ -248,7 +255,7 @@
   class RivePuppet {
     constructor(el, art, opts) {
       const R = opts.rive || g.rive;
-      if (!R) throw new Error('rigkit: the Rive runtime (global `rive`) is not loaded');
+      if (!R) throw new Error('morshed: the Rive runtime (global `rive`) is not loaded');
       this.opts = opts;
       this.el = el;
       this.art = art;
@@ -307,9 +314,9 @@
           .then((r) => (r.ok ? r.json() : null))
           .then((s) => {
             if (!s) {
-              if (opts.strict) this.error = fail(el, opts, `no stamp next to ${opts.riv}: publish it with rigkit build`);
+              if (opts.strict) this.error = fail(el, opts, `no stamp next to ${opts.riv}: publish it with morshed build`);
             } else if (s.scene !== want) {
-              this.error = fail(el, opts, `${opts.riv} doesn't match ${art.meta.name}'s art (published ${s.published}): run rigkit build`);
+              this.error = fail(el, opts, `${opts.riv} doesn't match ${art.meta.name}'s art (published ${s.published}): run morshed build`);
               this.stale = true;
             }
           })
@@ -369,7 +376,7 @@
   }
 
   // opts.riv: URL or ArrayBuffer of the .riv (the Rive export; needs the Rive
-  //           runtime). Without it, the animated SVG: rigkit's main output.
+  //           runtime). Without it, the animated SVG: morshed's main output.
   // opts.strict: with riv, report a missing or failing Rive loudly (dev, tests).
   // opts.onError(error), opts.onLoad(puppet), opts.strictTimeout (ms).
   // opts.blendMs: how long state changes ease (default meta.blendMs; 0 snaps).

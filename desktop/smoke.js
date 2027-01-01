@@ -25,24 +25,24 @@ module.exports = function smoke(overlay, startBreak, probe, settingsWindow) {
   const at = (ms, fn) => setTimeout(() => fn().catch((e) => console.log('[smoke] error', e)), ms);
   const log = async (label) => console.log(`[smoke] ${label}`, await state(), JSON.stringify(probe()));
 
-  // The art must match the current drawings (rigkit check): art that changed
+  // The art must match the current drawings (morshed check): art that changed
   // without `npm run art` fails the run before anything else.
   const ROOT = require('./project').find(app) || path.join(__dirname, '..'); // a built app: its project folder
-  const check = require('child_process').spawnSync('node', [path.join(ROOT, 'node_modules', 'rigkit', 'bin', 'rigkit.js'), 'check'], { cwd: ROOT, encoding: 'utf8' });
+  const check = require('child_process').spawnSync('node', [path.join(ROOT, 'node_modules', 'morshed', 'bin', 'morshed.js'), 'check'], { cwd: ROOT, encoding: 'utf8' });
   if (check.status !== 0) {
-    console.log('[smoke] FAIL: the art is out of date or missing (rigkit check):\n' + (check.stdout || '') + (check.stderr || '') + '\nRun `npm run art`.');
+    console.log('[smoke] FAIL: the art is out of date or missing (morshed check):\n' + (check.stdout || '') + (check.stderr || '') + '\nRun `npm run art`.');
     app.exit(1);
     return;
   }
-  console.log('[smoke] rigkit check: the art matches its drawing');
+  console.log('[smoke] morshed check: the art matches its drawing');
 
-  // The pets must be drawn with rigkit's animated SVG. Anything else (a
+  // The pets must be drawn with morshed's animated SVG. Anything else (a
   // missing drawing, another renderer) fails the run straight away.
   const artCheck = async () => {
     const r = JSON.parse(await js(`JSON.stringify((() => { const w = DeskPet.world; return { pets: [w.cat, w.mouse].map((c) => ({ name: c.def.id, renderer: c.renderer.constructor.name, drawn: !!c.el.querySelector('svg.rk') })) }; })())`));
     const bad = r.pets.filter((p) => p.renderer !== 'SvgRigRenderer' || !p.drawn);
     if (!bad.length) return console.log('[smoke] art: SVG', r.pets.map((p) => p.name).join(', '));
-    console.log("[smoke] FAIL: not drawn with rigkit's SVG:", JSON.stringify(bad));
+    console.log("[smoke] FAIL: not drawn with morshed's SVG:", JSON.stringify(bad));
     app.exit(1);
   };
 

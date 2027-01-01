@@ -1,5 +1,5 @@
 // The TomStretch project folder this app comes from: where Update from
-// project rebuilds it, and where the playground finds rigkit and its keys.
+// project rebuilds it, and where the playground finds morshed and its keys.
 //   from source:  this repository
 //   a built app:  the folder it sits in (<project>/dist/...), else the one
 //                 chosen once (kept in <userData>/update.json)

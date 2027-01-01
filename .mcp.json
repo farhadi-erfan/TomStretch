@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "rigkit": { "command": "npx", "args": ["rigkit", "mcp", "."] }
+    "morshed": { "command": "npx", "args": ["morshed", "mcp", "."] }
   }
 }

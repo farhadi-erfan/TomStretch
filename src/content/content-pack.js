@@ -3,13 +3,13 @@
 // app fetches and verifies them (desktop/content.js); the preload hands the
 // verified pack over as text before any of this runs.
 //
-// Loaded after the bundled art (characters/*.rigkit.js) and behaviors
-// (behaviors/pair.rigkit.js), before anything reads them: swaps in the pack's
-// copies. The bundled ones stay as rigkit.bundled, and pick() falls back to
+// Loaded after the bundled art (characters/*.morshed.js) and behaviors
+// (behaviors/pair.morshed.js), before anything reads them: swaps in the pack's
+// copies. The bundled ones stay as morshed.bundled, and pick() falls back to
 // them if a pack's behavior needs an action this app doesn't have.
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
-  const rk = (g.rigkit = g.rigkit || {});
+  const rk = (g.morshed = g.morshed || {});
   rk.art = rk.art || {};
   rk.behaviors = rk.behaviors || {};
   rk.bundled = { art: { ...rk.art }, behaviors: { ...rk.behaviors } };
@@ -56,7 +56,7 @@
     }
     for (const [name, b] of Object.entries(behaviors)) {
       if (!rk.bundled.behaviors[name]) throw new Error(`unknown behavior "${name}"`);
-      if (!b || b['rigkit-behavior'] !== 1 || !b.nodes) throw new Error(`${name}: not a rigkit behavior`);
+      if (!b || (b['morshed-behavior'] !== 1 && b['rigkit-behavior'] !== 1) || !b.nodes) throw new Error(`${name}: not a morshed behavior`);
       if (rk.behavior && rk.behavior.validate) {
         const { errors } = rk.behavior.validate(b);
         if (errors.length) throw new Error(`${name}: ${errors[0]}`);

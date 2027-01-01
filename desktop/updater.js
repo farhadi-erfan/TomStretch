@@ -1,5 +1,5 @@
 // "Update from project" in the menu: brings this app up to date with the
-// TomStretch folder it was built from, so edits made in rigkit's studio (and
+// TomStretch folder it was built from, so edits made in morshed's studio (and
 // any code changes) reach the app without a terminal.
 //
 //   from source (npm start):  npm run art, then restart.

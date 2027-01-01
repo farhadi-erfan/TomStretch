@@ -1,4 +1,4 @@
-# The server (tomstretch-web) runs this repo's playground code and the rigkit it
+# The server (tomstretch-web) runs this repo's playground code and the morshed it
 # pins, so every change on main asks it to rebuild.
 name: Redeploy server
 

@@ -1,7 +1,7 @@
 // Asks an AI (OpenAI, or Gemini when there's no OpenAI key) to look at the
 // drawing and plan Tom's interaction with it: how the drawing splits into
 // moving parts, new moves for Tom and for the object (keyframed poses in
-// rigkit's pose format), and a short script that strings them together.
+// morshed's pose format), and a short script that strings them together.
 // The reply is constrained to a JSON schema and then checked and clamped
 // here, so a bad plan can't break the build.
 'use strict';

@@ -16,24 +16,26 @@ const FORMAT = 1;
 const MIN_APP = '0.11.0'; // the first app that reads packs
 const CHANNELS = ['stable', 'beta']; // stable: built from main; beta: a draft branch, to try first
 
-// The built files are browser scripts that hang their data on globalThis.rigkit.
+// The built files are browser scripts that hang their data on globalThis.morshed.
 function loadBuilt(root) {
-  const saved = globalThis.rigkit;
-  globalThis.rigkit = {};
+  const saved = globalThis.morshed;
+  globalThis.morshed = {};
   try {
     const dir = path.resolve(root, 'src', 'content'); // absolute, or require() takes it for a package
     const art = {};
-    for (const f of fs.readdirSync(path.join(dir, 'characters')).filter((f) => f.endsWith('.rigkit.js'))) {
+    for (const f of fs.readdirSync(path.join(dir, 'characters')).filter((f) => f.endsWith('.morshed.js'))) {
       const file = path.join(dir, 'characters', f);
       delete require.cache[require.resolve(file)];
-      art[f.replace(/\.rigkit\.js$/, '')] = require(file);
+      art[f.replace(/\.morshed\.js$/, '')] = require(file);
     }
-    const file = path.join(dir, 'behaviors', 'pair.rigkit.js');
+    const file = path.join(dir, 'behaviors', 'pair.morshed.js');
     delete require.cache[require.resolve(file)];
     require(file);
-    return { art, behaviors: { ...globalThis.rigkit.behaviors } };
+    // Apps before 0.14 know a behavior by the mark it had when Morshed was called rigkit.
+    const behaviors = Object.fromEntries(Object.entries(globalThis.morshed.behaviors).map(([n, b]) => [n, { 'rigkit-behavior': 1, ...b }]));
+    return { art, behaviors };
   } finally {
-    globalThis.rigkit = saved;
+    globalThis.morshed = saved;
   }
 }
 

@@ -1,6 +1,6 @@
 # Checks every push and pull request:
 #   - every JavaScript file parses, and the JSON files are valid
-#   - the art is up to date: rigkit check fails when a character's animated
+#   - the art is up to date: morshed check fails when a character's animated
 #     SVG is missing or behind its drawing or the config (art changed without
 #     `npm run art`)
 #     (it also checks the app's copies of the art and runtime match the build)
@@ -32,6 +32,6 @@ jobs:
         run: |
           git ls-files '*.json' | while read -r f; do node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f" || { echo "invalid JSON: $f"; exit 1; }; done
 
-      - name: Art is up to date (rigkit check)
+      - name: Art is up to date (morshed check)
         run: npm run art:check
 

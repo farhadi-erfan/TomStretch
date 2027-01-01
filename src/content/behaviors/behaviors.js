@@ -1,9 +1,9 @@
 // Interaction logic: the pair's drop-in visits. The pair does not live on
 // screen; they drop in for a scene and leave again.
 //
-// *What* happens and *when* is behavior/pair.json: a state machine (rigkit's
+// *What* happens and *when* is behavior/pair.json: a state machine (morshed's
 // behavior format, edited in the studio's Behavior tab, built into
-// pair.rigkit.js) that rigkit's runner plays. This file supplies what only the
+// pair.morshed.js) that morshed's runner plays. This file supplies what only the
 // app can do, as the actions that file calls (enter, approach the pointer,
 // leap, exit...), feeds it events (visit-time, shake, return, ground-lost) and
 // vars, and runs each scene under the Director so the break and the
@@ -36,9 +36,9 @@
 
       const actions = this.actions();
       // A content pack's copy, unless it needs an action this app lacks (content-pack.js).
-      this.doc = DP.content ? DP.content.pick('pair', actions) : g.rigkit && g.rigkit.behaviors && g.rigkit.behaviors.pair;
-      if (!this.doc || !g.rigkit.behavior) throw new Error('behavior/pair.json is not built (npm run art), or rigkit-behavior.js is not loaded');
-      this.runner = g.rigkit.behavior(this.doc, { actors: { cat: world.cat, mouse: world.mouse }, actions });
+      this.doc = DP.content ? DP.content.pick('pair', actions) : g.morshed && g.morshed.behaviors && g.morshed.behaviors.pair;
+      if (!this.doc || !g.morshed.behavior) throw new Error('behavior/pair.json is not built (npm run art), or morshed-behavior.js is not loaded');
+      this.runner = g.morshed.behavior(this.doc, { actors: { cat: world.cat, mouse: world.mouse }, actions });
       this.runner.on('node', (name) => this.onNode(name));
       this.runner.on('error', (e) => {
         if (typeof e !== 'symbol') console.warn('[DeskPet] behavior:', this.runner.node, e); // a symbol: the Director cancelled the scene
@@ -217,7 +217,7 @@
       });
     }
 
-    // ---- the actions pair.json calls (declared in rigkit.config.js) -------------
+    // ---- the actions pair.json calls (declared in morshed.config.js) -------------
 
     // scene: the Director scene they run in (default: the visit playing). The
     // break passes its own, so break.json can use them too.

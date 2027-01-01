@@ -10,9 +10,10 @@ __pycache__/
 .env
 .env.*
 
-# rigkit editor parts (python3 characters/<name>/draw.py --parts)
+# morshed editor parts (python3 characters/<name>/draw.py --parts)
 characters/*/parts/
-rigkit-verify/
-rigkit-render/
-# rigkit's per-machine state (the agent bridge)
-.rigkit/
+morshed-verify/
+morshed-render/
+# morshed's per-machine state (the agent bridge)
+.morshed/
+.morshed/

@@ -1,5 +1,5 @@
-// Turns a sticky-note drawing into a rigkit rig (the same .rig.json format
-// rigkit's Python side writes), so rigkit can build it into a Rive file.
+// Turns a sticky-note drawing into a morshed rig (the same .rig.json format
+// morshed's Python side writes), so morshed can build it into a Rive file.
 //
 // The strokes are already vector: each is smoothed (a Catmull-Rom curve
 // through simplified points) and becomes a stroked path, or a filled shape
@@ -154,7 +154,7 @@ function toRig(name, drawing, plan) {
   };
   const roots = parts.filter((p) => !p.parent).sort((a, c) => first(a) - first(c));
   const rig = {
-    rigkit: 1,
+    morshed: 1,
     name,
     box,
     feet,

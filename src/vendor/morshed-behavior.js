@@ -1,8 +1,8 @@
-// rigkit behavior runner: plays a behavior file (a state machine of routines)
+// morshed behavior runner: plays a behavior file (a state machine of routines)
 // on one or more characters. No dependencies; works in the browser (a plain
-// <script>, after or without rigkit.js) and in Node (require it).
+// <script>, after or without morshed.js) and in Node (require it).
 //
-//   const b = rigkit.behavior(doc, {
+//   const b = morshed.behavior(doc, {
 //     actors: { cat: catPuppet },                 // setState(state) is called on these
 //     actions: {                                  // the project's own actions
 //       run: async (args, ctx) => { await loco.run(ctx.actor, args.x); return true; },
@@ -13,12 +13,12 @@
 //   b.on('node', (name, from) => ...);            // also 'step', 'error', 'stop'
 //   b.start();  b.event('shake');  b.set('cursorSeen', true);  b.node;  b.stop();
 //   (opts.random: a random() to use; opts.clock: {setTimeout, clearTimeout, now}
-//   for simulated time, as `rigkit behavior run` does.)
+//   for simulated time, as `morshed behavior run` does.)
 //
-// The file (rigkit-behavior 1; `rigkit check` and the studio's Behavior tab
-// validate it with rigkit.behavior.validate):
+// The file (morshed-behavior 1; `morshed check` and the studio's Behavior tab
+// validate it with morshed.behavior.validate):
 //
-//   { "rigkit-behavior": 1, "actors": ["cat"], "start": "offstage",
+//   { "morshed-behavior": 1, "actors": ["cat"], "start": "offstage",
 //     "vars": { "visits": 0 },
 //     "nodes": { "offstage": { "priority": 0, "steps": [] },
 //                "visit": { "priority": 1, "steps": [
@@ -235,7 +235,7 @@
     return api;
   }
 
-  // ---- validation (rigkit check, the studio) ------------------------------------
+  // ---- validation (morshed check, the studio) ------------------------------------
   // ctx: {states: {actor: [state names]}, actions: {name: {actor?, params: {p: {type, values?, required?}}}},
   //       events: [names] | null (any), vars: [project var names]}
   // -> {errors: [..], warnings: [..]} (strings, each naming where).
@@ -243,7 +243,7 @@
     const errors = [], warnings = [];
     const E = (m) => errors.push(m), W = (m) => warnings.push(m);
     if (!doc || typeof doc !== 'object') return { errors: ['not a behavior object'], warnings };
-    if (doc['rigkit-behavior'] !== 1) E('"rigkit-behavior": 1 is missing');
+    if (doc['morshed-behavior'] !== 1 && doc['rigkit-behavior'] !== 1) E('"morshed-behavior": 1 is missing');
     const nodes = doc.nodes && typeof doc.nodes === 'object' ? doc.nodes : (E('no "nodes"'), {});
     const names = Object.keys(nodes);
     const actors = doc.actors || [];
@@ -368,8 +368,8 @@
   behavior.STEPS = STEPS;
   behavior.OPS = OPS;
   behavior.BACK = BACK;
-  const rk = (g.rigkit = g.rigkit || {});
+  const rk = (g.morshed = g.rigkit = g.morshed || g.rigkit || {});
   rk.behavior = behavior;
-  rk.behaviors = rk.behaviors || {}; // behavior modules from rigkit build: rigkit.behaviors[name]
+  rk.behaviors = rk.behaviors || {}; // behavior modules from morshed build: morshed.behaviors[name]
   if (typeof module !== 'undefined' && module.exports) module.exports = behavior;
 })(typeof globalThis !== 'undefined' ? globalThis : window);

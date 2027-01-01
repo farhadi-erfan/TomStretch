@@ -11,9 +11,9 @@
     height: 55,
     sole: 94 / 96,
     hand: { x: 0.78, y: 0.45 },
-    // The drawing and its animation: rigkit's animated SVG (mouse.rigkit.js,
+    // The drawing and its animation: morshed's animated SVG (mouse.morshed.js,
     // built by `npm run art` from characters/mouse/draw.py).
-    art: g.rigkit && g.rigkit.art.mouse,
+    art: g.morshed && g.morshed.art.mouse,
   };
   if (DP.characters.mouse.art) DP.characters.mouse.css = DP.characters.mouse.art.css; // adopted by the stage
 })(globalThis);

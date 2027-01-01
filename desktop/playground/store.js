@@ -2,7 +2,7 @@
 //   drawings/<id>/drawing.json   title, description, strokes, canvas size
 //   drawings/<id>/drawing.png    what the note showed (sent to the planner)
 //   drawings/<id>/plan.json      the planner's interaction plan (normalized)
-//   drawings/<id>/asset.art.json   the built object (rigkit's animated SVG)
+//   drawings/<id>/asset.art.json   the built object (morshed's animated SVG)
 //   cat.art.json, cat-states.json   Tom with every drawing's moves
 'use strict';
 const fs = require('fs');

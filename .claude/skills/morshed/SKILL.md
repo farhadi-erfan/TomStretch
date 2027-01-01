@@ -1,11 +1,11 @@
 ---
-name: rigkit
-description: Make or change an animated vector character with rigkit - from an idea or a generated reference image to clean SVG parts drawn in code, a Rive file and an animated SVG that play the same poses. Use when adding a character, redrawing one, adding a part, colour, outfit or expression, adding or changing an animation state, fixing joints or art glitches, or wiring a character into a web page or app.
+name: morshed
+description: Make or change an animated vector character with morshed - from an idea or a generated reference image to clean SVG parts drawn in code, a Rive file and an animated SVG that play the same poses. Use when adding a character, redrawing one, adding a part, colour, outfit or expression, adding or changing an animation state, fixing joints or art glitches, or wiring a character into a web page or app.
 ---
 
-# Animated vector characters with rigkit
+# Animated vector characters with morshed
 
-rigkit turns a character drawn in Python into two outputs that move the same way:
+morshed turns a character drawn in Python into two outputs that move the same way:
 
 - a Rive file (`.riv`)
 - an animated SVG with CSS, for any web page
@@ -13,13 +13,13 @@ rigkit turns a character drawn in Python into two outputs that move the same way
 Animation lives in one **pose table** (JavaScript) that moves named parts about named joints. Any character whose parts use those names plays every state.
 
 ```
-reference image ─► draw.py (Python, rigkit) ─► <name>.rig.json ─► rigkit build ─┬─► <out>/<name>.rigkit.js   animated SVG + metadata
- front + side       --preview / --parts           parts tree, joints, art      │     (runtime/rigkit.js plays it)
+reference image ─► draw.py (Python, morshed) ─► <name>.rig.json ─► morshed build ─┬─► <out>/<name>.morshed.js   animated SVG + metadata
+ front + side       --preview / --parts           parts tree, joints, art      │     (runtime/morshed.js plays it)
                                                                                 ├─► <out>/<name>/scene.rml  checked by the Rive CLI
- rigkit.config.js: states, poses, switches, inputs, characters ─────────────────┘─► <out>/<name>.riv         with --publish
+ morshed.config.js: states, poses, switches, inputs, characters ─────────────────┘─► <out>/<name>.riv         with --publish
 ```
 
-Find rigkit first. It's either a dependency (`node_modules/rigkit`) or a folder next to the project. Its README has the full reference. `rigkit.config.js` in the project says which characters exist and which preset they use.
+Find morshed first. It's either a dependency (`node_modules/morshed`) or a folder next to the project. Its README has the full reference. `morshed.config.js` in the project says which characters exist and which preset they use.
 
 ## Ground rules
 
@@ -37,9 +37,9 @@ An image generator does this well. The user makes the image, unless they've give
 
 ## 2. Draw the parts in code
 
-Start a project with `rigkit init <name>`. It writes `rigkit.config.js` and a starter `characters/<name>/draw.py`. For a richer model, copy an example from rigkit's `examples/`.
+Start a project with `morshed init <name>`. It writes `morshed.config.js` and a starter `characters/<name>/draw.py`. For a richer model, copy an example from morshed's `examples/`.
 
-Helpers live in `rigkit.vec`; all take absolute SVG path data in stage pixels:
+Helpers live in `morshed.vec`; all take absolute SVG path data in stage pixels:
 - `capsule(x1, y1, x2, y2, r1, r2)`: a tapered limb with round ends. Use it for every arm and leg segment.
 - `capsule_open(...)`: the same outline without the start cap.
 - `ellipse`, `fill(d, colour, outline=True)`, `line(d)`, `band`. Set the outline colour and width once with `set_style(ink=..., line=...)`.
@@ -47,7 +47,7 @@ Helpers live in `rigkit.vec`; all take absolute SVG path data in stage pixels:
 
 **Rules that keep the rig clean when it moves:**
 
-1. **Each moving piece is its own part.** With the biped preset, use the art names listed at the top of `rigkit/biped.py`: `head`, `torso`, `upper-arm-l`, `forearm-l`, `thigh-l`, `shin-l`, `eye-white-l`, `pupil-l`, `brow-l`, `mouth-smile|flat|o|pant`, … and the side view's `s-` names, where `-n`/`-f` mark the near and far limb. Leaving a part out is fine; it comes out empty.
+1. **Each moving piece is its own part.** With the biped preset, use the art names listed at the top of `morshed/biped.py`: `head`, `torso`, `upper-arm-l`, `forearm-l`, `thigh-l`, `shin-l`, `eye-white-l`, `pupil-l`, `brow-l`, `mouth-smile|flat|o|pant`, … and the side view's `s-` names, where `-n`/`-f` mark the near and far limb. Leaving a part out is fine; it comes out empty.
 2. **Round joints.** A child limb (forearm, shin) starts with an **unoutlined** round cap centred on its pivot, a hair narrower than the parent's end, and is drawn in front of it:
 
    ```python
@@ -78,26 +78,26 @@ For a creature that isn't a biped (a snake, a bird), build the tree yourself wit
 
 **Check the drawing** (needs `pip install shapely pymupdf pillow`):
 - `python3 draw.py --preview` writes `preview-front.png` and `preview-side.png`, each with the reference beside the drawing. Look at them with Read and compare silhouette, proportions and where the joints sit.
-- `python3 draw.py --parts` plus `rigkit editor` lets you look at parts over the reference in the browser, nudge them and edit points. Its edits go to `parts/` only; carry any change you want to keep back into `draw.py`.
+- `python3 draw.py --parts` plus `morshed editor` lets you look at parts over the reference in the browser, nudge them and edit points. Its edits go to `parts/` only; carry any change you want to keep back into `draw.py`.
 
 Repeat until it looks right.
 
 ## 3. Build
 
 ```bash
-rigkit build
+morshed build
 ```
 
-This writes `<out>/<name>.rigkit.js` and `<out>/<name>/scene.rml`. The Rive CLI checks the markup and renders `<out>/<name>/build/<name>.png`. Look at that preview. Use `--no-rive` if the Rive CLI isn't installed.
+This writes `<out>/<name>.morshed.js` and `<out>/<name>/scene.rml`. The Rive CLI checks the markup and renders `<out>/<name>/build/<name>.png`. Look at that preview. Use `--no-rive` if the Rive CLI isn't installed.
 
 ```bash
-rigkit demo
+morshed demo
 ```
 
 This opens a page with every character and every state, plus the inputs. Use the browser pane: check the front view, the side view facing both ways (`dir`), gaze, a held paw, and the states that bend joints the most (`climb`, `ex-overhead`, `scared`).
 
 ```bash
-rigkit build --publish
+morshed build --publish
 ```
 
 Run this only when the art is final and the user is signed in to Rive. It writes `<out>/<name>.riv`, and also copies it to the character's `riv` path if the config sets one.
@@ -106,10 +106,10 @@ To render one Rive state as an image, use the CLI's commands: `viewport 400x400`
 
 ## 4. Animation (only when asked to change motion)
 
-Everything is in the config, usually by spreading `require('rigkit/presets/biped')` and overriding parts of it:
+Everything is in the config, usually by spreading `require('morshed/presets/biped')` and overriding parts of it:
 
 - **`states`**: `{name: {view?, mouth?}}`. The order is the number the `state` input takes, so **add new states at the end**.
-- **`poses(options)`**: `{state: {frames, loop, parts: {part: {rot, x, y, sx, sy, opacity}}}}`, at 60 fps. Build values with `swing`, `keys`, `repeat`, `pair` and `stride` from `rigkit/motion`. Angles are in degrees, positive clockwise; offsets are in rig units from rest.
+- **`poses(options)`**: `{state: {frames, loop, parts: {part: {rot, x, y, sx, sy, opacity}}}}`, at 60 fps. Build values with `swing`, `keys`, `repeat`, `pair` and `stride` from `morshed/motion`. Angles are in degrees, positive clockwise; offsets are in rig units from rest.
 - **`switches`**: groups of parts where a state shows one option.
 - **`inputs(options)`**: `blend` (two poses, mixed by a number) or `toggle` (a pose switched on by a condition).
 - **Per-character `options`** in `characters[]`: `look` (pupil travel), `headLimit` (a wide head makes raised arms bend at the elbow) and `simpleArms`.
@@ -117,12 +117,12 @@ Everything is in the config, usually by spreading `require('rigkit/presets/biped
 ## 5. Use it in an app
 
 ```html
-<script src="rigkit/js/runtime/rigkit.js"></script>
-<script src="rigkit-build/cat.rigkit.js"></script>
+<script src="morshed/js/runtime/morshed.js"></script>
+<script src="morshed-build/cat.morshed.js"></script>
 <div id="cat" style="width: 120px"></div>
 <script>
-  const cat = rigkit.puppet(document.getElementById('cat'), rigkit.art.cat);           // animated SVG
-  // const cat = rigkit.puppet(el, rigkit.art.cat, { riv: 'rigkit-build/cat.riv' });  // Rive (load @rive-app/canvas first)
+  const cat = morshed.puppet(document.getElementById('cat'), morshed.art.cat);           // animated SVG
+  // const cat = morshed.puppet(el, morshed.art.cat, { riv: 'morshed-build/cat.riv' });  // Rive (load @rive-app/canvas first)
   cat.setState('walk'); cat.set('dir', -1); cat.set('lookX', 80); cat.set('holding', true);
 </script>
 ```

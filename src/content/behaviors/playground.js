@@ -7,7 +7,7 @@
 //   PLAYGROUND_READY  {plan, art, riv, cat, repeat}   the cloud clears and he plays
 //   PLAYGROUND_FAILED {error}     the cloud clears and he gives up
 //   PLAYGROUND_PLAY   {plan, art, riv, repeat}       a saved drawing: he comes back with it
-// The object is a rigkit puppet (its animated SVG); Tom plays his new moves
+// The object is a morshed puppet (its animated SVG); Tom plays his new moves
 // from his rebuilt SVG art, swapped in under the cloud.
 (function (g) {
   const DP = (g.DeskPet = g.DeskPet || {});
@@ -216,7 +216,7 @@
 
     // ---- the object --------------------------------------------------------------------
 
-    // A rigkit puppet on the stage, placed by its feet: x across, y above the floor.
+    // A morshed puppet on the stage, placed by its feet: x across, y above the floor.
     makeObject(msg, x) {
       const box = msg.art.meta.box;
       const scale = this.cat.scale || 1;
@@ -226,8 +226,8 @@
       el.className = 'dp-pg-object dp-hidden';
       Object.assign(el.style, { width: w + 'px', height: h + 'px' });
       this.root.appendChild(el);
-      // rigkit's animated SVG; its CSS goes into the stage's shadow root.
-      const puppet = g.rigkit.puppet(el, msg.art, { styleRoot: this.w.stage.root, fallback: true });
+      // morshed's animated SVG; its CSS goes into the stage's shadow root.
+      const puppet = g.morshed.puppet(el, msg.art, { styleRoot: this.w.stage.root, fallback: true });
       const obj = {
         el,
         puppet,

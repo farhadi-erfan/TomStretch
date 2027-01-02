@@ -17,7 +17,7 @@
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
-    "morshed": "github:farhadi-erfan/morshed#f6003a238d94cc0bfcff7344357f08c47da7a46f"
+    "morshed": "github:farhadi-erfan/morshed#356c8e728fb4c333a3043d87296f4ee1084a2348"
   },
   "author": "Erfan",
   "build": {
